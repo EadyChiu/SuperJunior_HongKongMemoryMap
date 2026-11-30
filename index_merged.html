@@ -855,6 +855,16 @@
       background: #ffffff;
     }
 
+    /* 地圖下方的資料範圍與偏斜說明（小字） */
+    .map-data-caveat {
+      margin: 0.85rem 0 0;
+      font-size: 0.8rem;
+      line-height: 1.75;
+      color: rgba(186, 230, 253, 0.78);
+      padding-left: 0.85rem;
+      border-left: 2px solid rgba(125, 211, 252, 0.35);
+    }
+
     /* qgis2web 會把 leaflet 容器注入 .row-fluid，這層必須撐滿整個高度 */
     .qgis-map-stage.has-map > .row-fluid,
     .qgis-map-stage.has-map > .row-fluid > .col9 {
@@ -2042,6 +2052,232 @@
       text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
     }
 
+    /* 標籤列後的量化註記（斜體，與既有說明文字同一色系） */
+    .tag-bar-stat-note {
+      margin: 0.75rem 0 0;
+      font-size: 0.9rem;
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--ice-blue);
+    }
+
+    /* ==================== 關於這個計畫（About this project） ==================== */
+    .about-project-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 0 1.5rem 3.2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .about-project-footer.is-hidden {
+      display: none;
+    }
+
+    .about-project-footer-inner {
+      max-width: 1220px;
+      width: 100%;
+      padding: 1.35rem 1.7rem;
+      border-radius: 18px;
+      background: rgba(6, 20, 60, 0.5);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1.5rem;
+    }
+
+    .about-project-footer-text {
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: rgba(186, 230, 253, 0.8);
+      margin: 0;
+    }
+
+    .about-project-footer-text strong {
+      color: #e0f2fe;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .about-project-footer-text span {
+      display: block;
+    }
+
+    .about-project-open-btn {
+      flex: 0 0 auto;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 999px;
+      padding: 0.55rem 1.35rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .about-project-open-btn:hover {
+      background: rgba(29, 99, 255, 0.62);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(125, 211, 252, 0.7);
+    }
+
+    .about-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 46;
+      background: rgba(2, 8, 28, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .about-modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    .about-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(29, 99, 255, 0.26) 0%, rgba(7, 24, 74, 0.72) 44%, rgba(2, 8, 28, 0.95) 90%);
+      border: 1.5px solid rgba(186, 230, 253, 0.42);
+      border-radius: 24px;
+      padding: 1.85rem 2.1rem 2.2rem;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.82), 0 0 38px rgba(56, 189, 248, 0.26);
+    }
+
+    .about-modal-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      padding: 0.28rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .about-modal-title {
+      font-size: 1.62rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 28px rgba(56, 189, 248, 0.7);
+      margin-bottom: 0.4rem;
+    }
+
+    .about-modal-subtitle {
+      font-size: 0.86rem;
+      color: rgba(186, 230, 253, 0.78);
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-modal-section {
+      margin-bottom: 1.45rem;
+    }
+
+    .about-modal-section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .about-modal-heading {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--gold-memory);
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.4);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .about-modal-heading::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-memory);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.9);
+      flex: 0 0 auto;
+    }
+
+    .about-modal-body {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: rgba(224, 242, 254, 0.94);
+      margin: 0 0 0.6rem;
+    }
+
+    .about-modal-body:last-child {
+      margin-bottom: 0;
+    }
+
+    .about-modal-list {
+      margin: 0 0 0.6rem;
+      padding-left: 1.15rem;
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: rgba(224, 242, 254, 0.94);
+    }
+
+    .about-modal-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    .about-modal-list li::marker {
+      color: rgba(125, 211, 252, 0.75);
+    }
+
+    .about-modal-em {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .about-modal-closing {
+      margin-top: 1.6rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(125, 211, 252, 0.22);
+      font-size: 0.92rem;
+      font-style: italic;
+      line-height: 1.85;
+      color: #e0f2fe;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    @media (max-width: 600px) {
+      .about-project-footer {
+        padding: 0 1rem 2.4rem;
+      }
+      .about-project-footer-inner {
+        padding: 1.15rem 1.25rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .about-modal-card {
+        padding: 1.5rem 1.25rem 1.8rem;
+      }
+      .about-modal-title {
+        font-size: 1.35rem;
+      }
+    }
+
     /* 頁尾結論與分析 */
     .fandom-conclusion-section {
       margin-top: 2.2rem;
@@ -2955,6 +3191,7 @@
       <button type="button" class="nav-pill-btn" data-nav-target="partCPlus">回聲· 我們在這裡相遇的理由</button>
     </div>
     <div class="nav-group-right">
+      <button type="button" class="nav-pill-btn" id="openAboutProjectBtn">◎ 關於這個計畫</button>
       <button type="button" class="nav-pill-btn" id="jumpToDollsBtn" style="display:none;">前往星圖入口 ↓</button>
     </div>
   </nav>
@@ -3195,6 +3432,10 @@
         </div>
       </div>
 
+      <p class="map-data-caveat">
+        資料範圍說明：由於過去的資料遺失，或難以查證確切資訊，地圖上標示的事件大多集中在近十年，甚至主要涵蓋近五年內的事件。本圖反映的主要是 2023 年後公開記錄密度最高的記憶點。
+      </p>
+
       <div class="parallel-lower-row">
         <div class="memory-ball-cta-under-filter">
           <button
@@ -3290,6 +3531,9 @@
 
       <!-- 動態產生 Meaning_Tag 與 Super Junior Fandom / Meanings of Fandom 篩選按鈕 -->
       <div class="danmaku-tag-bar" id="danmakuTagBar" role="tablist" aria-label="情緒標籤篩選"></div>
+
+      <!-- 標籤分佈的量化註記 -->
+      <p class="tag-bar-stat-note">Love_Affection 佔 48/87，說明粉絲自我敘事的核心語彙是情感而非消費。</p>
 
       <!-- 標籤系統前言說明 -->
       <section class="tagging-intro-section" aria-label="標籤分類系統前言">
@@ -3513,6 +3757,53 @@
 
   <!-- 全站統一的寶藍＋冰藍星光過渡脈動遮罩 -->
   <div class="light-flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+
+  <!-- ==================== 頁尾：關於這個計畫（常駐三行摘要） ==================== -->
+  <footer class="about-project-footer is-hidden" id="aboutProjectFooter">
+    <div class="about-project-footer-inner">
+      <p class="about-project-footer-text">
+        <span><strong>關於這個計畫</strong> · 一個結合數位人文與人類學視角的碩士專題。</span>
+        <span>ANTH5323B Digital Humanities in Archaeology and Anthropology · 2026</span>
+      </p>
+      <button type="button" class="about-project-open-btn" id="openAboutProjectBtnFooter">閱讀研究說明 →</button>
+    </div>
+  </footer>
+
+  <!-- ==================== 關於這個計畫：研究說明浮層 ==================== -->
+  <div class="about-modal-backdrop" id="aboutProjectModal" role="dialog" aria-modal="true" aria-labelledby="aboutProjectTitle">
+    <div class="about-modal-card">
+      <button type="button" class="partd-close-x" id="closeAboutProjectBtn" aria-label="關閉研究說明">✕</button>
+
+      <span class="about-modal-tag">◎ RESEARCH NOTE · 研究說明</span>
+      <h2 class="about-modal-title" id="aboutProjectTitle">關於這個計畫</h2>
+      <p class="about-modal-subtitle">在城市裡畫出粉絲的記憶：Super Junior × 香港 × ELF 的互動地圖</p>
+
+      <div class="about-modal-section">
+        <h3 class="about-modal-heading">研究問題</h3>
+        <p class="about-modal-body">本計畫追問的是：粉絲記憶如何被安置在城市空間之中，而這種安置又揭露了哪些被主流城市敘事排除的情感經驗。研究圍繞三個層次展開：</p>
+        <ul class="about-modal-list">
+          <li><span class="about-modal-em">記憶與主體性</span>——粉絲如何透過排隊、應援、往返場館路線等具體的身體實作，在城市中留下「我在這裡」的痕跡，使記憶成為被反覆實作的在地實踐，而非抽象的懷舊。</li>
+          <li><span class="about-modal-em">文化與空間行動者</span>——粉絲如何主動為咖啡店、餐廳、街角重新命名，把官方城市意義地圖改寫成一張以生命事件為座標的地圖。</li>
+          <li><span class="about-modal-em">城市史與記錄邊界</span>——當流行文化情感被納入城市檔案，我們願意把哪些日常經驗視為「值得被記錄」，又長期排除了哪些情感。</li>
+        </ul>
+      </div>
+
+      <div class="about-modal-section">
+        <h3 class="about-modal-heading">資料與方法</h3>
+        <p class="about-modal-body">三類資料交叉支撐：<span class="about-modal-em">70 個事件與地點</span>（演唱會、見面會、宣傳活動、應援據點，涵蓋 39 個不同場所）、<span class="about-modal-em">香港城市空間底圖</span>（以衛星影像為基礎，另以行政區與地點名稱作為分類維度），以及 <span class="about-modal-em">87 則粉絲質性長文</span>。</p>
+        <p class="about-modal-body">方法上結合地理資訊與質性文本分析。以 QGIS 逐點標註並轉化為空間資料，經 qgis2web 輸出為可篩選的互動地圖，另規劃三條可實際行走的主題路線（港島巡禮、20 週年朝聖之路、Ryeowook《DIVE TO BLUE》足跡）。文本部分採人工通讀後的質性標記，歸納出 <span class="about-modal-em">11 個意義與情感標籤</span>、共 205 次標註（平均每則貼文承載 2.36 個維度），並以彈幕形式呈現跨個體的集體情感結構。</p>
+      </div>
+
+      <div class="about-modal-section">
+        <h3 class="about-modal-heading">限制與研究倫理</h3>
+        <p class="about-modal-body"><span class="about-modal-em">資料偏斜</span>：由於過往資料遺失或難以查證，地圖事件多集中於近十年、尤其近五年；在空間上亦偏向機場與中環一帶，反映的是公開記錄密度，而非粉絲記憶的實際分佈。文本樣本以中文公開貼文為主，相對略過其他語言、其他世代與不慣公開發文的社群。</p>
+        <p class="about-modal-body"><span class="about-modal-em">參與式機制的現況</span>：投稿表單目前為方法上的示意，尚未連動真實資料庫，因此「共創」仍停留在概念層次。</p>
+        <p class="about-modal-body"><span class="about-modal-em">倫理原則</span>：僅選用公開帳號、未顯示真實姓名的貼文；展示時不保留用戶名，並排除過度私密或可能造成當事人困擾的內容，在研究記錄與社群保護之間取得平衡。</p>
+      </div>
+
+      <p class="about-modal-closing">「能夠在學術的框架裡，為這些情感保留一個位置，本身也是作為粉絲的一種回應。」</p>
+    </div>
+  </div>
 
   <script>
     /* ==================== 1. 時間軸資料（後端 ID: partB） ==================== */
@@ -5033,6 +5324,11 @@
         globalNavBar.classList.add('is-visible');
       }
 
+      /* 頁尾的「關於這個計畫」摘要只在進入故事之後出現（Part A 為全螢幕入口，不顯示） */
+      if (aboutProjectFooter) {
+        aboutProjectFooter.classList.toggle('is-hidden', targetView === 'partA');
+      }
+
       jumpToDollsBtn.style.display = targetView === 'partB' ? 'inline-flex' : 'none';
 
       document.querySelectorAll('[data-nav-target]').forEach((btn) => {
@@ -5143,6 +5439,41 @@
     const partDGeneratingStage = document.getElementById('partDGeneratingStage');
     const partDResultStage = document.getElementById('partDResultStage');
     const emergedSummaryBadge = document.getElementById('emergedSummaryBadge');
+
+    /* ---- 關於這個計畫（頁尾摘要 + 研究說明浮層） ---- */
+    const aboutProjectFooter = document.getElementById('aboutProjectFooter');
+    const aboutProjectModal = document.getElementById('aboutProjectModal');
+    const openAboutProjectBtn = document.getElementById('openAboutProjectBtn');
+    const openAboutProjectBtnFooter = document.getElementById('openAboutProjectBtnFooter');
+    const closeAboutProjectBtn = document.getElementById('closeAboutProjectBtn');
+
+    function openAboutProjectModal() {
+      aboutProjectModal.classList.add('is-open');
+    }
+
+    function closeAboutProjectModal() {
+      aboutProjectModal.classList.remove('is-open');
+    }
+
+    [openAboutProjectBtn, openAboutProjectBtnFooter].forEach((btn) => {
+      if (btn) btn.addEventListener('click', openAboutProjectModal);
+    });
+
+    if (closeAboutProjectBtn) {
+      closeAboutProjectBtn.addEventListener('click', closeAboutProjectModal);
+    }
+
+    aboutProjectModal.addEventListener('click', (e) => {
+      if (e.target === aboutProjectModal) {
+        closeAboutProjectModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && aboutProjectModal.classList.contains('is-open')) {
+        closeAboutProjectModal();
+      }
+    });
 
     let partDGenerateTimer = null;
 
