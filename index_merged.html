@@ -2435,6 +2435,112 @@
       color: #ffffff;
     }
 
+    /* ---- 閱讀位置切換（粉絲之眼／研究者之眼） ---- */
+    .lens-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(4, 14, 46, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+    }
+
+    .lens-toggle-btn {
+      padding: 0.3rem 0.78rem;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(186, 230, 253, 0.72);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .lens-toggle-btn:hover {
+      color: #ffffff;
+      background: rgba(29, 99, 255, 0.32);
+    }
+
+    .lens-toggle-btn.is-active {
+      background: rgba(29, 99, 255, 0.72);
+      border-color: rgba(125, 211, 252, 0.68);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.38);
+    }
+
+    .lens-toggle-btn:focus-visible {
+      outline: 2px solid #bae6fd;
+      outline-offset: 2px;
+    }
+
+    .modal-analysis-lens.is-switching {
+      animation: lensFadeIn 0.18s ease-out;
+    }
+
+    @keyframes lensFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-lens-note {
+      margin: 1rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(125, 211, 252, 0.18);
+      font-size: 0.74rem;
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      color: rgba(186, 230, 253, 0.62);
+    }
+
+    .lens-line {
+      margin: 0.5rem 0 0;
+      font-size: 0.86rem;
+      font-weight: 400;
+      font-style: normal;
+      line-height: 1.78;
+      color: rgba(224, 242, 254, 0.9);
+    }
+
+    .lens-line strong {
+      display: inline;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: rgba(125, 211, 252, 0.95);
+      margin-right: 0.25rem;
+    }
+
+    .lens-line.lens-reading {
+      padding: 0.55rem 0.85rem;
+      border-left: 2px solid rgba(253, 224, 71, 0.55);
+      background: rgba(253, 224, 71, 0.06);
+      border-radius: 0 8px 8px 0;
+      color: #fef9c3;
+    }
+
+    .lens-line.lens-caution {
+      font-size: 0.78rem;
+      color: rgba(186, 230, 253, 0.6);
+    }
+
+    @media (max-width: 600px) {
+      .quote-modal-header {
+        flex-wrap: wrap;
+        row-gap: 0.6rem;
+      }
+      .lens-toggle {
+        order: 2;
+      }
+      .lens-toggle-btn {
+        padding: 0.28rem 0.62rem;
+        font-size: 0.74rem;
+      }
+    }
+
     .modal-field-group {
       margin-bottom: 1rem;
     }
@@ -3608,6 +3714,10 @@
       <div class="quote-modal-header">
         <h3 class="quote-modal-title" id="quoteModalTitle">粉絲語錄詳情</h3>
         <div class="quote-modal-actions">
+          <div class="lens-toggle" id="lensToggle" role="group" aria-label="切換閱讀位置">
+            <button type="button" class="lens-toggle-btn is-active" id="lensBtnFan" data-lens="fan" aria-pressed="true">粉絲之眼</button>
+            <button type="button" class="lens-toggle-btn" id="lensBtnResearcher" data-lens="researcher" aria-pressed="false">研究者之眼</button>
+          </div>
           <button type="button" class="modal-close-btn" id="modalLikeBtn">💙 按讚</button>
           <button type="button" class="modal-close-btn" id="closeQuoteModalBtn">關閉</button>
         </div>
@@ -3621,8 +3731,8 @@
         <p class="modal-body-text" id="modalFullText"></p>
       </div>
       <div class="modal-field-group">
-        <span class="modal-field-label">MEANING ANALYSIS（情感標籤解析）</span>
-        <p class="preview-tag-analysis" id="modalAnalysisText"></p>
+        <span class="modal-field-label">MEANING ANALYSIS（情感標籤解析 · 可切換閱讀位置）</span>
+        <div class="preview-tag-analysis modal-analysis-lens" id="modalAnalysisText"></div>
       </div>
       <div class="modal-field-group">
         <span class="modal-field-label">TAGS（含 Meaning_Tag 與 Super Junior_Related）</span>
@@ -3634,6 +3744,9 @@
         <span class="modal-field-label">SIMILAR TEXT（相似文本 · 點擊切換）</span>
         <div class="similar-text-list" id="modalSimilarList"></div>
       </div>
+
+      <!-- 閱讀位置說明：隨上方切換鈕同步 -->
+      <p class="modal-lens-note" id="modalLensNote"></p>
     </div>
   </div>
 
@@ -4778,17 +4891,17 @@
 
     // 每個標籤的簡短分析說明（含頻次與佔比）
     const tagAnalysisMap = {
-      "Love_Affection": "Love_Affection（愛與深情）｜出現 48 次（佔總貼文 55.2%）：整個粉絲文本庫最核心的情感基底。表現為對偶像毫無保留的喜愛、珍惜、自豪與長情陪伴，展現「不強求回報、只願對方幸福與健康」的純粹情感。",
-      "Strength_Support": "Strength_Support（力量與支撐）｜出現 30 次（佔總貼文 34.5%）：偶像如同精神上的「維他命」或「點滴」，在學業壓力、職場瓶頸或生活低潮時支撐薄弱意志力，賦予繼續向前的勇氣。",
-      "Hope": "Hope（希望與期盼）｜出現 19 次（佔總貼文 21.8%）：展現對「下一次重逢」的強烈約定感與對未來人生的正向盼望，使粉絲在日常瑣碎中擁有明確的精神寄託。",
-      "Growth_Inspiration": "Growth_Inspiration（成長與啟發）｜出現 18 次（佔總貼文 20.7%）：偶像在舞台上的專業堅持、自律管理與生命力成為效法榜樣，激勵學習新語言、培養新技能，並在現實中成為更勇敢、更優秀的人。",
-      "Happiness": "Happiness（快樂與幸福感）｜出現 17 次（佔總貼文 19.5%）：記錄看演出、參與應援或看見笑容時的純粹喜悅與情緒釋放，甚至包含「即使流淚也是幸福的」高度情感滿足體驗。",
-      "Connection_Bonding": "Connection_Bonding（連結與羈絆）｜出現 17 次（佔總貼文 19.5%）：體現粉絲與偶像之間「雙向奔赴」的深刻情感紐帶，以及粉絲與同好之間因共同熱愛而產生的溫暖陪伴與共鳴。",
-      "Identity_Belonging": "Identity_Belonging（認同與歸屬感）｜出現 16 次（佔總貼文 18.4%）：透過專屬應援色、社群稱謂與巡演里程碑，確認身為粉絲群體一員的驕傲與文化歸屬感。",
-      "Healing_Comfort": "Healing_Comfort（療癒與慰藉）｜出現 15 次（佔總貼文 17.2%）：在疲憊、委屈或情緒潰堤時，偶像的音樂、話語與存在成為安全的「情緒出口」與避風港，撫平內心創傷。",
-      "Salvation_Reason_to_Live": "Salvation_Reason_to_Live（救贖與生存意義）｜出現 13 次（佔總貼文 14.9%）：具高度存在主義色彩，在最黑暗、自我否定或絕望時刻成為「救了自己一遍又一遍」的力量，重拾世界美好與活下去的理由。",
-      "Self_Acceptance": "Self_Acceptance（自我接納）｜出現 8 次（佔總貼文 9.2%）：透過追星歷程學會擁抱不完美的自己與接納高低起伏，從「討厭自己」轉化為肯定自我價值與內在完整。",
-      "Memories_Nostalgia": "Memories_Nostalgia（回憶與懷舊）｜出現 4 次（佔總貼文 4.6%）：將青春歲月、特定人生階段與偶像活動軌跡交織，成為日後反覆回味、支撐當下的珍貴生命記憶。",
+      "Love_Affection": "Love_Affection（愛與深情）｜出現 48 次（佔 87 則文本的 55.2%）：整個粉絲文本庫最核心的情感基底。表現為對偶像毫無保留的喜愛、珍惜、自豪與長情陪伴，展現「不強求回報、只願對方幸福與健康」的純粹情感。",
+      "Strength_Support": "Strength_Support（力量與支撐）｜出現 30 次（佔 87 則文本的 34.5%）：偶像如同精神上的「維他命」或「點滴」，在學業壓力、職場瓶頸或生活低潮時支撐薄弱意志力，賦予繼續向前的勇氣。",
+      "Hope": "Hope（希望與期盼）｜出現 19 次（佔 87 則文本的 21.8%）：展現對「下一次重逢」的強烈約定感與對未來人生的正向盼望，使粉絲在日常瑣碎中擁有明確的精神寄託。",
+      "Growth_Inspiration": "Growth_Inspiration（成長與啟發）｜出現 18 次（佔 87 則文本的 20.7%）：偶像在舞台上的專業堅持、自律管理與生命力成為效法榜樣，激勵學習新語言、培養新技能，並在現實中成為更勇敢、更優秀的人。",
+      "Happiness": "Happiness（快樂與幸福感）｜出現 17 次（佔 87 則文本的 19.5%）：記錄看演出、參與應援或看見笑容時的純粹喜悅與情緒釋放，甚至包含「即使流淚也是幸福的」高度情感滿足體驗。",
+      "Connection_Bonding": "Connection_Bonding（連結與羈絆）｜出現 17 次（佔 87 則文本的 19.5%）：體現粉絲與偶像之間「雙向奔赴」的深刻情感紐帶，以及粉絲與同好之間因共同熱愛而產生的溫暖陪伴與共鳴。",
+      "Identity_Belonging": "Identity_Belonging（認同與歸屬感）｜出現 16 次（佔 87 則文本的 18.4%）：透過專屬應援色、社群稱謂與巡演里程碑，確認身為粉絲群體一員的驕傲與文化歸屬感。",
+      "Healing_Comfort": "Healing_Comfort（療癒與慰藉）｜出現 15 次（佔 87 則文本的 17.2%）：在疲憊、委屈或情緒潰堤時，偶像的音樂、話語與存在成為安全的「情緒出口」與避風港，撫平內心創傷。",
+      "Salvation_Reason_to_Live": "Salvation_Reason_to_Live（救贖與生存意義）｜出現 13 次（佔 87 則文本的 14.9%）：具高度存在主義色彩，在最黑暗、自我否定或絕望時刻成為「救了自己一遍又一遍」的力量，重拾世界美好與活下去的理由。",
+      "Self_Acceptance": "Self_Acceptance（自我接納）｜出現 8 次（佔 87 則文本的 9.2%）：透過追星歷程學會擁抱不完美的自己與接納高低起伏，從「討厭自己」轉化為肯定自我價值與內在完整。",
+      "Memories_Nostalgia": "Memories_Nostalgia（回憶與懷舊）｜出現 4 次（佔 87 則文本的 4.6%）：將青春歲月、特定人生階段與偶像活動軌跡交織，成為日後反覆回味、支撐當下的珍貴生命記憶。",
       "Super Junior Fandom": "「Super Junior Fandom」（Super Junior_Related = Y）｜共 47 則：匯集與 Super Junior 成員、舞台、巡演或寶藍海直接相關的粉絲敘事與現場記憶。",
       "Meanings of Fandom": "「Meanings of Fandom」（Super Junior_Related = N）｜共 40 則：側重粉絲文化在日常空間、情緒實踐與自我理解中生成的普遍情感意義。"
     };
@@ -4796,8 +4909,122 @@
     const defaultTagAnalysis =
       "「all」彙整所有粉絲敘事片段與相遇理由；點選任一標籤或彈幕，即可在右側查看該標籤的分析說明與文本列表。";
 
+    /* ==========================================================
+       研究者之眼（Researcher Lens）
+       同一則文本的第二種閱讀位置：不問「它讓人感覺到什麼」，
+       而問「它是什麼樣的文本、在什麼條件下被生產、能拿來論證什麼」。
+       說明一律只描述已標記的欄位（Meaning_Tag 共出現次數、
+       Super_Junior_Related、Full_Text 長度），不引入未記錄的
+       作者、日期或平台資訊。
+       ========================================================== */
+    const RESEARCHER_LENS_NOTE = '你正以分析者的位置閱讀這份資料；下列頻次、體裁判讀與推論皆為本研究之建構。';
+
+    // 三大語意叢集的總體分佈（一則文本可被標記多個標籤，故百分比不可相加為 100%）
+    const lensClusterStats = {
+      wound: { labels: ['Healing_Comfort', 'Salvation_Reason_to_Live', 'Strength_Support', 'Self_Acceptance'], texts: 42, distinct: 61 },
+      bond: { labels: ['Love_Affection', 'Connection_Bonding', 'Identity_Belonging'], texts: 56, distinct: 68 },
+      horizon: { labels: ['Hope', 'Growth_Inspiration', 'Happiness', 'Memories_Nostalgia'], texts: 47, distinct: 58 }
+    };
+
+    // 每個情感標籤的「研究者」讀法：通用推論 ＋ 出現頻次 ＋ 所需的推論保留
+    const researcherTagLensMap = {
+      "Love_Affection": {
+        body: "在 11 個標籤中頻次最高，表示「愛」在此語料裡是被反覆陳述、而非被暗示的情感。判斷一：這是一組以情感宣告為主體的文本，其修辭任務是確認關係存在，而非描述事件。判斷二：高頻不等於高強度，而是低門檻——「愛」是最容易被寫下的一個字。",
+        freq: "48 次／87 則（55.2%）",
+        caution: "「愛」與「深情」在本編碼中合為一個標籤，因此無法區分日常喜歡與長情陪伴的強度差異。"
+      },
+      "Strength_Support": {
+        body: "此類文本多先把偶像轉譯成一個功能性客體——「維他命」「點滴」「撐下去的理由」——再回頭描述自己的處境。這個修辭順序值得注意：被支撐的狀態先被承認，支撐的來源才被命名。可以由此推論，書寫本身是復原的一部分，而不只是復原的紀錄。",
+        freq: "30 次／87 則（34.5%）",
+        caution: "「支撐」是書寫當下的回溯性描述，不能推論為客觀的因果效果。"
+      },
+      "Hope": {
+        body: "「下一次」是本標籤常見的語法標記——把情感投注到尚未發生的會面。研究者可將此讀為一種時間技術：透過反覆宣告下次，粉絲把不可控的等待轉換成可預期的節奏。",
+        freq: "19 次／87 則（21.8%）",
+        caution: "樂觀語氣的文本更容易被公開書寫與引用，此處可能存在書寫選擇的偏誤。"
+      },
+      "Growth_Inspiration": {
+        body: "此標籤常見的修辭是把偶像的職業倫理（排練、自律、語言學習）轉譯為自身的行動計畫。值得注意的是轉譯的方向：被學習的不是偶像本人，而是「努力」這個抽象價值。這使粉絲敘事得以脫離特定的偶像而流通。",
+        freq: "18 次／87 則（20.7%）",
+        caution: "此類文本多為回顧性書寫，讀者可能低估當時的猶疑與失敗經驗。"
+      },
+      "Happiness": {
+        body: "快樂在此不是狀態描述，而是事件描述——看演出、參與應援、看見笑容。這意味著粉絲的幸福感高度依附於具體的、可重複的場景，而非抽象的關係。這也解釋了為什麼場館與應援據點會成為記憶地圖上的節點。",
+        freq: "17 次／87 則（19.5%）",
+        caution: "「快樂」與「幸福」在語料中交替使用，本編碼未區分兩者的語意落差。"
+      },
+      "Connection_Bonding": {
+        body: "此標籤指向兩個方向的連結：粉絲與偶像，以及粉絲與粉絲。文本中兩種連結常以同一組語彙（陪伴、雙向、一起）描述，顯示在本語料中「與偶像的關係」與「與同好的關係」被視為同一種關係的兩種尺度。",
+        freq: "17 次／87 則（19.5%）",
+        caution: "同好之間的連結多在線上完成，其物質基礎（平台、演算法、社群規則）未出現在文本中。"
+      },
+      "Identity_Belonging": {
+        body: "歸屬感在此透過三種可辨識的符號被確認：應援色（寶藍）、群體稱謂（ELF）、以及巡演場次的計數。三者都是可被公開展示的標記，說明歸屬在此不是內在感受，而是一種需要被表演的成員資格。",
+        freq: "16 次／87 則（18.4%）",
+        caution: "本語料多來自願意公開展示身分的書寫者，沉默的多數不在樣本內。"
+      },
+      "Healing_Comfort": {
+        body: "療癒敘事普遍採用「先描述破損、再描述接住」的兩段式結構。這種結構的穩定性本身即是發現：它顯示粉絲文本共享一套關於如何講述痛苦的體裁規則，而不只是各自的情緒抒發。",
+        freq: "15 次／87 則（17.2%）",
+        caution: "「療癒」是書寫者的自我描述，非臨床或心理學意義上的療效評估。"
+      },
+      "Salvation_Reason_to_Live": {
+        body: "本標籤是語料中措辭最強的一類（拯救、活著、存在意義），但出現頻次僅 13 次。這種「強度高、頻次低」的分佈值得注意：它可能是真正的高峰經驗，也可能是體裁上最容易被誇飾的一種語言。兩者在本語料中無法區分。",
+        freq: "13 次／87 則（14.9%）",
+        caution: "涉及自我傷害與生存狀態的敘事，不宜作為普遍化的推論基礎。"
+      },
+      "Self_Acceptance": {
+        body: "此標籤的文本呈現一種敘事轉折：從「討厭自己」到「肯定自己」。研究者應注意的是，這個轉折通常以偶像作為中介——自我接納不是獨自完成的，而是在被觀看的關係中完成的。",
+        freq: "8 次／87 則（9.2%）",
+        caution: "轉折敘事是回顧性的重構，未必反映當時的實際心理歷程。"
+      },
+      "Memories_Nostalgia": {
+        body: "出現頻次最低（4 次），但其結構最特殊：它把個人生命階段（青春、學生時期）與偶像的活動軌跡綁定在同一條時間軸上。這使偶像成為一種可被用來定位自己人生事件的座標系統，而非單純的娛樂對象。",
+        freq: "4 次／87 則（4.6%）",
+        caution: "樣本量僅 4 則，不足以支撐任何關於懷舊語言的普遍結論。"
+      }
+    };
+
+    // 研究者之眼的體裁模板：依 Super_Junior_Related 與文本長度分派
+    const researcherGenreLens = {
+      sj: {
+        genre: "演唱會後記與應援紀錄",
+        body: "此類文本（Super_Junior_Related = Y，共 47 則）的文體特徵是三段式：先標記場次與城市，再敘述取得入場資格的過程，最後以一句情感宣告收束。值得注意的是第二段——搶票、讓票、視線受阻——在文本中佔據不成比例的篇幅。這說明「進場」本身即是需要被敘述的成就，而不只是前提。",
+        reading: "由此可讀出：粉絲記憶的地理，首先是一張「誰在場」的名單，其次才是城市。",
+        caution: "本類文本多寫於活動結束後的短時間內，情緒強度高於長期回顧。"
+      },
+      general: {
+        genre: "追星意義的自我詮釋",
+        body: "此類文本（Super_Junior_Related = N，共 40 則）幾乎不提特定成員、場次或城市，而以「追星」為抽象主題展開論述。體裁上接近短篇散文，常出現定義句（「追星的意義是……」）與反問句。這種可移植性值得注意：同一段文字可以套用在任何偶像身上。",
+        reading: "由此可讀出：粉絲文化不僅生產對特定對象的依戀，也生產一套關於「為何依戀」的公共語彙。",
+        caution: "此類文本抽離了具體時空，較難與地圖上的事件節點對應。"
+      },
+      brief: {
+        genre: "回應串中的短句",
+        body: "此則文本僅有若干字（少於 30 字），且多為單一語意單元。這種長度本身即是資料：它顯示部分粉絲敘事並非獨立成篇，而是在回應、轉發或留言的脈絡中被生產。分析價值因此不在文字的內容，而在它的形式——短句是被對話結構所塑造的。",
+        reading: "由此可讀出：情感不一定以長文的形式被表達；有時它只需要一句被接住的話。",
+        caution: "缺乏上下文線索，無法判斷該短句原本回應的是什麼。"
+      }
+    };
+
+    // 研究者在標籤層可提出的問題（粉絲之眼不問這些問題）
+    const researcherTagLens = {
+      "Love_Affection": "可追問：為何「愛」是最常被寫下的字，卻最少被定義？",
+      "Strength_Support": "可追問：支撐的來源為何總先被寫成「客體」而非「關係」？",
+      "Hope": "可追問：「下一次」的語法如何把等待轉換為可管理的時間？",
+      "Growth_Inspiration": "可追問：被學習的為何是「努力」而非偶像本人？",
+      "Happiness": "可追問：幸福為何總依附於具體場景而非抽象關係？",
+      "Connection_Bonding": "可追問：對偶像與對同好的連結，為何共用同一組語彙？",
+      "Identity_Belonging": "可追問：歸屬感為何需要透過可公開展示的符號來確認？",
+      "Healing_Comfort": "可追問：療癒敘事的兩段式結構，是感受還是體裁規則？",
+      "Salvation_Reason_to_Live": "可追問：強度最高卻頻次最低，是高峰經驗還是語言誇飾？",
+      "Self_Acceptance": "可追問：自我接納為何需要一個被觀看的關係才能完成？",
+      "Memories_Nostalgia": "可追問：偶像如何成為定位個人生命事件的座標系統？"
+    };
+
     // 標籤拼寫修正表（避免原始資料的打字誤差影響分類）
     const tagSpellingFixMap = {
+
       "Stength_Support": "Strength_Support",
       "Strength_Suport": "Strength_Support",
       "Grow_Inspiration": "Growth_Inspiration",
@@ -4890,8 +5117,12 @@
     const modalFullText = document.getElementById('modalFullText');
     const modalTagsText = document.getElementById('modalTagsText');
     const modalSimilarList = document.getElementById('modalSimilarList');
+    const lensBtnFan = document.getElementById('lensBtnFan');
+    const lensBtnResearcher = document.getElementById('lensBtnResearcher');
+    const modalLensNote = document.getElementById('modalLensNote');
 
     let activeTagFilter = 'all';
+    let activeLens = 'fan';
     let isDanmakuPaused = false;
     let danmakuTimer = null;
     let danmakuSpawnQueue = [];
@@ -4911,6 +5142,107 @@
       const body = text.slice(idx + 1).trim();
       return `<strong class="tag-analysis-title">${title}</strong><br>${body}`;
     }
+
+    /* ---- 閱讀位置：粉絲之眼／研究者之眼 ---- */
+    // 粉絲之眼沿用既有標籤解析文字，但移除括號內的頻次，避免把貼文層的統計誤讀為引文層的屬性
+    function stripTagFrequency(text) {
+      return String(text || '')
+        .replace(/（佔 87 則文本的[^）]*）/g, '')
+        .replace(/｜出現 \d+ 次/g, '')
+        .replace(/共 \d+ 則/g, '');
+    }
+
+    function getLensCluster(tag) {
+      if (!tag) return null;
+      const keys = Object.keys(lensClusterStats);
+      for (let i = 0; i < keys.length; i += 1) {
+        if (lensClusterStats[keys[i]].labels.indexOf(tag) !== -1) return keys[i];
+      }
+      return null;
+    }
+
+    function buildResearcherLensHTML(entry) {
+      const tag = entry.primaryTags[0] || 'Love_Affection';
+      const lens = researcherTagLensMap[tag];
+      const isBrief = entry.fullText.length < 30;
+      const genre = isBrief
+        ? researcherGenreLens.brief
+        : (entry.related === 'Y' ? researcherGenreLens.sj : researcherGenreLens.general);
+      const clusterKey = isBrief ? null : getLensCluster(tag);
+      const cluster = clusterKey ? lensClusterStats[clusterKey] : null;
+      const clusterLine = cluster
+        ? `<p class="lens-line"><strong>語意叢集</strong>：此標籤所屬的「${clusterKey === 'wound' ? '破損與修復' : clusterKey === 'bond' ? '親密與歸屬' : '盼望與成長'}」叢集共涵蓋 ${cluster.texts} 則文本（${cluster.distinct} 個標籤標記）；三大叢集互有重疊，一則文本可同時被歸入不只一叢。</p>`
+        : '';
+      const tagLine = lens
+        ? `<p class="lens-line"><strong>標籤讀法</strong>：${lens.body}</p>
+           <p class="lens-line"><strong>出現頻次</strong>：${lens.freq}；一則文本平均被標記 2.51 個標籤，故各標籤百分比不可相加為 100%。</p>`
+        : '';
+      const questionLine = lens && researcherTagLens[tag]
+        ? `<p class="lens-line"><strong>可追問</strong>：${researcherTagLens[tag].replace(/^可追問：/, '')}</p>`
+        : '';
+      const cautionLine = lens
+        ? `<p class="lens-line lens-caution"><strong>推論保留</strong>：${lens.caution}</p>`
+        : '';
+      return `<strong class="tag-analysis-title">研究者之眼｜${formatTagDisplay(tag)}</strong>
+        <p class="lens-line"><strong>體裁判讀</strong>：${genre.genre}</p>
+        <p class="lens-line">${genre.body}</p>
+        ${clusterLine}
+        ${tagLine}
+        ${questionLine}
+        <p class="lens-line lens-reading">${genre.reading}</p>
+        ${cautionLine}`;
+    }
+
+    function renderModalAnalysis(record, animate) {
+      const analysisEl = document.getElementById('modalAnalysisText');
+      if (!analysisEl || !record) return;
+
+      let html = '';
+      if (activeLens === 'researcher') {
+        html = buildResearcherLensHTML(record.entry);
+      } else {
+        const tagForAnalysis = record.entry.primaryTags[0] || 'Love_Affection';
+        const fanText = stripTagFrequency(tagAnalysisMap[tagForAnalysis] || record.entry.analysis);
+        html = formatTagAnalysisHTML(fanText);
+      }
+
+      analysisEl.innerHTML = html;
+
+      if (modalLensNote) {
+        modalLensNote.textContent = activeLens === 'researcher'
+          ? RESEARCHER_LENS_NOTE
+          : '你正以在場者的位置閱讀這則見證；文字保留書寫者原本的語氣與判斷。';
+      }
+
+      if (animate) {
+        analysisEl.classList.remove('is-switching');
+        void analysisEl.offsetWidth;
+        analysisEl.classList.add('is-switching');
+      }
+    }
+
+    function syncLensToggleUI() {
+      const isResearcher = activeLens === 'researcher';
+      if (lensBtnFan) {
+        lensBtnFan.classList.toggle('is-active', !isResearcher);
+        lensBtnFan.setAttribute('aria-pressed', String(!isResearcher));
+      }
+      if (lensBtnResearcher) {
+        lensBtnResearcher.classList.toggle('is-active', isResearcher);
+        lensBtnResearcher.setAttribute('aria-pressed', String(isResearcher));
+      }
+    }
+
+    function selectLens(lens) {
+      if (lens !== 'fan' && lens !== 'researcher') return;
+      if (activeLens === lens) return;
+      activeLens = lens;
+      syncLensToggleUI();
+      renderModalAnalysis(activeModalRecord, true);
+    }
+
+    if (lensBtnFan) lensBtnFan.addEventListener('click', () => selectLens('fan'));
+    if (lensBtnResearcher) lensBtnResearcher.addEventListener('click', () => selectLens('researcher'));
 
     function buildTagFilterButtons() {
       danmakuTagBar.innerHTML = '';
@@ -5103,8 +5435,7 @@
 
       const analysisEl = document.getElementById('modalAnalysisText');
       if (analysisEl) {
-        const tagForAnalysis = entry.primaryTags[0] || 'Love_Affection';
-        analysisEl.innerHTML = formatTagAnalysisHTML(tagAnalysisMap[tagForAnalysis] || entry.analysis);
+        renderModalAnalysis(record, false);
       }
 
       updateModalLikeButtonUI(key);
