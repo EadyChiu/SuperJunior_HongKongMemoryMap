@@ -1,0 +1,5505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Light Up the World · Super Junior Hong Kong Memory Map</title>
+  <style>
+    :root {
+      --sapphire-deep: #02081c;
+      --sapphire-mid: #081c54;
+      --sapphire-bright: #1d63ff;
+      --sapphire-glow: #38bdf8;
+      --ice-blue: #bae6fd;
+      --pearl-white: #f0f9ff;
+      --gold-memory: #fde047;
+      --card-bg: rgba(7, 23, 68, 0.72);
+      --card-border: rgba(125, 211, 252, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 24%, #0d2a78 0%, var(--sapphire-deep) 78%);
+      color: var(--pearl-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景星光、鑽石 SJ 標誌與星點光波畫布 */
+    #waveCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 頁面最底部的香港城市天際線 */
+    .bottom-cityscape {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34vh;
+      min-height: 190px;
+      max-height: 310px;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      transition: transform 0.35s ease-out, opacity 0.6s ease;
+    }
+
+    body.in-part-b .bottom-cityscape {
+      opacity: 0.32;
+    }
+
+    body.in-part-c .bottom-cityscape {
+      opacity: 0.16;
+    }
+
+    .bottom-city-svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      opacity: 0.9;
+      filter: drop-shadow(0 -8px 24px rgba(56, 189, 248, 0.25));
+    }
+
+    /* ==================== 全站頂部導覽列 ==================== */
+    .global-nav-bar {
+      position: fixed;
+      top: 1rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      z-index: 20;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .global-nav-bar.is-visible {
+      display: flex;
+    }
+
+    .nav-group-left,
+    .nav-group-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.44rem 0.98rem;
+      border-radius: 999px;
+      background: rgba(6, 20, 62, 0.82);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: var(--ice-blue);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+    }
+
+    .nav-pill-btn:hover {
+      background: rgba(29, 99, 255, 0.42);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    .nav-pill-btn.is-active {
+      background: rgba(29, 99, 255, 0.62);
+      color: #ffffff;
+      border-color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+
+    .sapphire-glow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.4rem;
+      border-radius: 999px;
+      background: rgba(29, 99, 255, 0.58);
+      border: 1.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      cursor: pointer;
+      text-shadow: 0 0 12px rgba(186, 230, 253, 0.75);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(125, 211, 252, 0.25);
+      transition: all 0.26s ease;
+    }
+
+    .sapphire-glow-btn:hover {
+      background: rgba(29, 99, 255, 0.82);
+      box-shadow: 0 0 28px rgba(125, 211, 252, 0.85), inset 0 0 16px rgba(186, 230, 253, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* ==================== 序章 · 點亮第一顆星（後端 ID: partA） ==================== */
+    #partA {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    #partA.is-hidden {
+      display: none;
+    }
+
+    .portal-container {
+      text-align: center;
+      padding: clamp(96px, 11vh, 128px) 1.5rem 6rem;
+      max-width: 980px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 1.1s ease-out;
+    }
+
+    .theme-badge {
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      padding: 0.32rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .title {
+      font-size: clamp(1.35rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+      margin-bottom: 0.95rem;
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.75);
+    }
+
+    .story-focus-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+      line-height: 1.68;
+      color: rgba(240, 249, 255, 0.92);
+      margin-bottom: 1.35rem;
+    }
+
+    .subtitle-line {
+      display: block;
+    }
+
+    .fanlight-trigger {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--pearl-white);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      background: none;
+      border: none;
+    }
+
+    .fanlight-btn-visual {
+      width: 88px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.75));
+      animation: gentleFloat 3.2s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .fanlight-trigger:hover .fanlight-btn-visual,
+    .fanlight-trigger:focus-visible .fanlight-btn-visual {
+      transform: translateY(-7px) scale(1.08);
+      filter: drop-shadow(0 0 24px #7dd3fc) drop-shadow(0 0 42px #1d63ff);
+    }
+
+    .fanlight-trigger.is-glowing .fanlight-btn-visual {
+      animation: none;
+      transform: translateY(-10px) scale(1.22);
+      filter: drop-shadow(0 0 34px #ffffff) drop-shadow(0 0 68px #38bdf8) drop-shadow(0 0 98px #1d63ff);
+    }
+
+    .fanlight-btn-visual svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .fanlight-caption {
+      margin-top: 0.6rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ice-blue);
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .fanlight-trigger:hover .fanlight-caption {
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(186, 230, 253, 0.95);
+      transform: translateY(2px);
+    }
+
+    .light-flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 55%, rgba(186, 230, 253, 0.85), rgba(29, 99, 255, 0.45) 45%, rgba(2, 8, 28, 0.96) 85%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.45s ease-in-out;
+    }
+
+    .light-flash-overlay.active {
+      opacity: 1;
+    }
+
+    /* ==================== 寶藍軌跡 · 記憶年表（後端 ID: partB） ==================== */
+    #partB {
+      position: relative;
+      z-index: 2;
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 4.8rem 1.5rem 7rem;
+      animation: fadeIn 0.85s ease-out;
+    }
+
+    #partB.is-visible {
+      display: block;
+    }
+
+    .story-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .story-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .story-kicker {
+      display: inline-block;
+      font-size: 0.84rem;
+      letter-spacing: 0.14em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      padding: 0.34rem 1.15rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+
+    .story-title {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.6rem;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.65);
+    }
+
+    .story-intro-box {
+      max-width: 1220px;
+      margin: 0 auto;
+      background: rgba(6, 20, 60, 0.66);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 20px;
+      padding: 1.85rem 2.2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(2, 8, 28, 0.55);
+      text-align: center;
+    }
+
+    .story-intro-box p {
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: rgba(240, 249, 255, 0.93);
+      margin-bottom: 1.05rem;
+    }
+
+    .story-intro-box .intro-closing-line {
+      margin-bottom: 0;
+      font-size: 1.53rem;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      color: #e0f2fe;
+      font-weight: 600;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.85), 0 0 28px rgba(56, 189, 248, 0.55);
+    }
+
+    .gold-highlight {
+      color: var(--gold-memory);
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+      font-weight: 600;
+    }
+
+    .soft-gold-glow {
+      color: #fef08a;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(253, 224, 71, 0.34);
+    }
+
+    .starlight-moment-glow {
+      color: #f8fafc;
+      font-weight: 700;
+      text-shadow: 0 0 7px rgba(224, 242, 254, 0.58), 0 0 15px rgba(125, 211, 252, 0.45);
+    }
+
+    .warm-corner-glow-line {
+      display: block;
+      margin-top: 0.65rem;
+      text-align: center;
+      font-style: italic;
+      font-size: 1.275rem;
+      font-weight: 800;
+      line-height: 1.65;
+      color: #ffffff;
+      text-shadow: 0 0 12px #e0f2fe, 0 0 24px rgba(125, 211, 252, 0.92), 0 0 42px rgba(56, 189, 248, 0.72);
+    }
+
+    .blue-glow-italic {
+      display: block;
+      margin-top: 0.75rem;
+      text-align: center;
+      font-style: italic;
+      font-size: 1.26rem;
+      font-weight: 800;
+      line-height: 1.68;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.9), 0 0 22px rgba(29, 99, 255, 0.85), 0 0 38px rgba(125, 211, 252, 0.65);
+    }
+
+    /* 結論區塊內的藍色強調句改為同行顯示，顏色與 .blue-glow-italic 一致 */
+    .blue-glow-inline {
+      font-style: italic;
+      font-size: 1.26rem;
+      font-weight: 800;
+      line-height: 1.68;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.9), 0 0 22px rgba(29, 99, 255, 0.85), 0 0 38px rgba(125, 211, 252, 0.65);
+    }
+    .fandom-conclusion-list li span .blue-glow-inline {
+      color: #e0f2fe;
+    }
+    /* 結論區塊內的強調詞：與「相遇理由」(.soft-gold-glow) 同一顏色 */
+    .fandom-conclusion-list li span .soft-gold-glow {
+      color: #fef08a;
+    }
+
+    /* ==================== 時間軸與年份群組 ==================== */
+    .timeline-section {
+      position: relative;
+      padding: 1rem 0 2rem;
+    }
+
+    .timeline-section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 2rem;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to bottom,
+        rgba(56, 189, 248, 0.15),
+        rgba(56, 189, 248, 0.85) 12%,
+        rgba(56, 189, 248, 0.85) 88%,
+        rgba(253, 224, 71, 0.95)
+      );
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    .year-group {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+
+    .year-header-row {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2.2rem 0 0.95rem;
+    }
+
+    .year-side-slot {
+      width: calc(50% - 34px);
+    }
+
+    .year-side-slot.near-timeline-left {
+      text-align: right;
+      padding-right: 0.25rem;
+    }
+
+    .year-side-slot.near-timeline-right {
+      text-align: left;
+      padding-left: 0.25rem;
+    }
+
+    .year-title-glow {
+      display: inline-block;
+      font-size: 4.4rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      line-height: 1.08;
+      text-shadow: 0 0 16px #ffffff, 0 0 34px rgba(186, 230, 253, 0.95), 0 0 54px rgba(56, 189, 248, 0.75);
+    }
+
+    .timeline-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 2.6rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+    }
+
+    .timeline-row.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-side {
+      width: calc(50% - 34px);
+      display: block;
+    }
+
+    .timeline-card {
+      width: 100%;
+      height: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem 1cm;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(2, 8, 28, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.42rem;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .timeline-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 14px 34px rgba(29, 99, 255, 0.28);
+    }
+
+    .timeline-diamond-node {
+      position: relative;
+      z-index: 4;
+      width: 44px;
+      flex-shrink: 0;
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));
+    }
+
+    .timeline-diamond-node svg {
+      width: 34px;
+      height: 30px;
+      overflow: visible;
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-date {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--sapphire-glow);
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+    }
+
+    .timeline-tag {
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.14rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(29, 99, 255, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: var(--ice-blue);
+      line-height: 1.25;
+    }
+
+    .timeline-event-title {
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.28;
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+    }
+
+    .timeline-venue {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.94rem;
+      color: #93c5fd;
+      line-height: 1.25;
+    }
+
+    .timeline-subhead {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--gold-memory);
+      line-height: 1.38;
+      margin-top: 0.12rem;
+      text-shadow: 0 0 10px rgba(253, 224, 71, 0.28);
+    }
+
+    .timeline-desc {
+      font-size: 1.04rem;
+      line-height: 1.56;
+      color: rgba(240, 249, 255, 0.92);
+    }
+
+    .photo-frameless-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(5, 17, 52, 0.45);
+      box-shadow: 0 10px 26px rgba(2, 8, 28, 0.42);
+    }
+
+    .photo-frameless-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .photo-missing-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: rgba(186, 230, 253, 0.75);
+      font-size: 0.88rem;
+      background: rgba(7, 23, 68, 0.55);
+    }
+
+    /* ==================== PRESENT 區塊 ==================== */
+    .timeline-present-wrapper {
+      position: relative;
+      z-index: 4;
+      max-width: 1040px;
+      margin: 1.5rem auto 0;
+      padding-top: 1.2rem;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease-out, transform 0.75s ease-out;
+    }
+
+    .timeline-present-wrapper.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .present-beacon-wrap {
+      width: 175px;
+      height: 175px;
+      margin: 0 auto 0.65rem;
+      transform: translateY(-0.5cm);
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.72)) drop-shadow(0 0 34px rgba(56, 189, 248, 0.4));
+      animation: pulseBeacon 2.8s infinite ease-in-out;
+    }
+
+    .present-beacon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      clip-path: circle(43.5% at 50% 50%);
+      display: block;
+    }
+
+    .present-frameless-text {
+      max-width: 900px;
+      margin: 0 auto 2rem;
+      padding: 0.4rem 1rem;
+    }
+
+    .present-label {
+      display: inline-block;
+      font-size: 2.08rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--gold-memory);
+      text-shadow: 0 0 20px rgba(253, 224, 71, 0.8), 0 0 36px rgba(56, 189, 248, 0.45);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .present-desc {
+      font-style: italic;
+      font-size: 1.325rem;
+      font-weight: 700;
+      line-height: 1.75;
+      color: var(--pearl-white);
+      margin-bottom: 1.05rem;
+      text-shadow: 0 0 14px rgba(2, 8, 28, 0.9);
+    }
+
+    .present-future-line {
+      display: block;
+      font-style: normal;
+      font-size: 1.56rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #e0f2fe;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.85), 0 0 28px rgba(56, 189, 248, 0.55);
+    }
+
+    .present-photo-below {
+      max-width: 1020px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(2, 8, 28, 0.55);
+    }
+
+    .present-photo-below img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .doll-cta-section {
+      margin-top: 3.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doll-map-trigger {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0.6rem 1.2rem;
+    }
+
+    .doll-visual-box {
+      width: 220px;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 22px rgba(56, 189, 248, 0.42));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .doll-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+    }
+
+    .doll-fallback-svg {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+
+    .doll-visual-box.use-fallback .doll-img {
+      display: none;
+    }
+
+    .doll-visual-box.use-fallback .doll-fallback-svg {
+      display: block;
+    }
+
+    .doll-map-trigger.is-excited .doll-visual-box,
+    .doll-map-trigger:hover .doll-visual-box,
+    .doll-map-trigger:focus-visible .doll-visual-box {
+      animation: excitedTremble 0.28s infinite ease-in-out;
+      filter: drop-shadow(0 0 24px rgba(125, 211, 252, 0.85)) drop-shadow(0 0 42px rgba(29, 99, 255, 0.6));
+    }
+
+    .doll-cta-label {
+      margin-top: 0.75rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+      color: #ffffff;
+      padding: 0.55rem 1.55rem;
+      border-radius: 999px;
+      background: rgba(29, 99, 255, 0.58);
+      border: 1.5px solid #ffffff;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      transition: all 0.28s ease;
+    }
+
+    .doll-map-trigger:hover .doll-cta-label,
+    .doll-map-trigger.is-excited .doll-cta-label {
+      background: rgba(29, 99, 255, 0.82);
+      border-color: #ffffff;
+      box-shadow: 0 0 26px rgba(125, 211, 252, 0.85);
+      transform: translateY(-2px);
+    }
+
+
+    /* ==================== 內嵌 qgis2web 互動地圖（Part C 專用） ==================== */
+    .qgis-map-stage.has-map {
+      /* 明確高度：讓互動地圖成為 Part C 的主視覺（可依需求加大） */
+      height: clamp(680px, 78vh, 880px);
+      min-height: 680px;
+      padding: 0;
+      display: block;
+      text-align: left;
+      border: none;
+      border-radius: 20px;
+      background: rgba(2, 8, 28, 0.55);
+      box-shadow: 0 16px 44px rgba(2, 8, 28, 0.72), 0 0 30px rgba(56, 189, 248, 0.16);
+      overflow: visible;
+    }
+    .qgis-map-stage.has-map:hover {
+      border-color: transparent;
+    }
+
+    #qgisMapContainer iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 20px;
+      display: block;
+      background: #ffffff;
+    }
+
+    /* qgis2web 會把 leaflet 容器注入 .row-fluid，這層必須撐滿整個高度 */
+    .qgis-map-stage.has-map > .row-fluid,
+    .qgis-map-stage.has-map > .row-fluid > .col9 {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    #qgisMapContainer .map-emb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      /* 讓 side-panel 的 100% 高度以這裡為基準 */
+      display: flex;
+    }
+
+    #qgisMapContainer #map.leaflet-container {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      padding-right: 0;
+      background: #0a1030;
+      outline: none;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      /* 佔滿 flex 容器，同時讓 panel 不會被地圖 tile 層壓過 */
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .map-embed-note {
+      position: absolute;
+      right: 0.8rem;
+      bottom: 0.55rem;
+      z-index: 500;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+      color: rgba(224, 242, 254, 0.62);
+      background: rgba(2, 8, 28, 0.55);
+      border-radius: 999px;
+      padding: 0.2rem 0.62rem;
+      pointer-events: none;
+    }
+
+    /* ---- 地圖內鑲嵌面板（Filters / Trails 分頁）深色寶藍化 ---- */
+    #qgisMapContainer .side-panel {
+      width: 330px;
+      /* 強制限制高度，避免過長的 Filters 清單撐破地圖容器；內容在面板內捲動 */
+      height: calc(100% - 1.25rem) !important;
+      max-height: calc(100% - 1.25rem) !important;
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      overflow-y: auto;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      color: #e0f2fe;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    #qgisMapContainer .side-panel__header {
+      background: rgba(6, 20, 62, 0.96);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.26);
+    }
+
+    #qgisMapContainer .side-panel__title {
+      color: #fef08a;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.35);
+    }
+
+    #qgisMapContainer .side-tabs {
+      background: rgba(4, 13, 40, 0.94);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+    }
+
+    #qgisMapContainer .side-tab {
+      color: rgba(186, 230, 253, 0.78);
+      letter-spacing: 0.03em;
+    }
+
+    #qgisMapContainer .side-tab:hover {
+      background: rgba(29, 99, 255, 0.26);
+      color: #ffffff;
+    }
+
+    #qgisMapContainer .side-tab.is-active {
+      background: rgba(29, 99, 255, 0.42);
+      color: #ffffff;
+      border-bottom-color: #7dd3fc;
+    }
+
+    #qgisMapContainer .side-tab__badge {
+      background: rgba(253, 224, 71, 0.9);
+      color: #06143e;
+    }
+
+    #qgisMapContainer .side-body,
+    #qgisMapContainer .filter-panel,
+    #qgisMapContainer .trails-panel,
+    #qgisMapContainer .trail-detail {
+      background: rgba(3, 12, 38, 0.9);
+      color: #e0f2fe;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    #qgisMapContainer .filter-panel__count {
+      background: rgba(6, 20, 62, 0.92);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+      color: rgba(186, 230, 253, 0.86);
+    }
+
+    #qgisMapContainer .filter-panel__count strong {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .filter-group {
+      border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+    }
+
+    #qgisMapContainer .filter-group__head:hover {
+      background: rgba(29, 99, 255, 0.2);
+    }
+
+    #qgisMapContainer .filter-group__label {
+      color: #e0f2fe;
+      letter-spacing: 0.02em;
+    }
+
+    #qgisMapContainer .filter-group__badge {
+      background: rgba(253, 224, 71, 0.92);
+      color: #06143e;
+    }
+
+    #qgisMapContainer .filter-group__arrow,
+    #qgisMapContainer .filter-option__value,
+    #qgisMapContainer .filter-empty {
+      color: rgba(147, 197, 253, 0.66);
+    }
+
+    #qgisMapContainer .filter-option {
+      color: rgba(224, 242, 254, 0.92);
+    }
+
+    #qgisMapContainer .filter-option:hover {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .filter-option input {
+      accent-color: #7dd3fc;
+    }
+
+    #qgisMapContainer .filter-link {
+      color: #7dd3fc;
+    }
+
+    #qgisMapContainer .filter-link:hover {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .filter-panel__footer,
+    #qgisMapContainer .trail-nav,
+    #qgisMapContainer .trail-actions,
+    #qgisMapContainer .trail-detail__header,
+    #qgisMapContainer .trail-current {
+      background: rgba(6, 20, 62, 0.92);
+      border-color: rgba(125, 211, 252, 0.2);
+    }
+
+    #qgisMapContainer .filter-btn--ghost,
+    #qgisMapContainer .trail-btn--ghost,
+    #qgisMapContainer .trail-nav__btn {
+      background: rgba(9, 30, 88, 0.8);
+      color: #e0f2fe;
+      border-color: rgba(125, 211, 252, 0.42);
+    }
+
+    #qgisMapContainer .filter-btn--ghost:hover,
+    #qgisMapContainer .trail-btn--ghost:hover,
+    #qgisMapContainer .trail-nav__btn:hover:not(:disabled) {
+      background: rgba(29, 99, 255, 0.44);
+      color: #ffffff;
+      border-color: #7dd3fc;
+    }
+
+    /* ---- Trails 卡片 ---- */
+    #qgisMapContainer .trail-card {
+      background: rgba(9, 30, 88, 0.7);
+      border-color: rgba(125, 211, 252, 0.22);
+    }
+
+    #qgisMapContainer .trail-card:hover {
+      background: rgba(29, 99, 255, 0.3);
+      border-color: rgba(125, 211, 252, 0.55);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    #qgisMapContainer .trail-card__title {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .trail-card__meta {
+      color: rgba(147, 197, 253, 0.72);
+    }
+
+    #qgisMapContainer .trail-card__desc,
+    #qgisMapContainer .trail-detail__desc,
+    #qgisMapContainer .trail-current__info,
+    #qgisMapContainer .trail-hint {
+      color: rgba(224, 242, 254, 0.86);
+    }
+
+    #qgisMapContainer .trail-hint {
+      border-top: 1px solid rgba(125, 211, 252, 0.16);
+    }
+
+    #qgisMapContainer .trail-detail__title,
+    #qgisMapContainer .trail-current__title {
+      color: #bae6fd;
+    }
+
+    #qgisMapContainer .trail-detail__back {
+      color: #7dd3fc;
+    }
+
+    #qgisMapContainer .trail-stop-item {
+      color: rgba(224, 242, 254, 0.9);
+    }
+
+    #qgisMapContainer .trail-stop-item:hover {
+      background: rgba(29, 99, 255, 0.24);
+    }
+
+    #qgisMapContainer .trail-stop-item.is-current {
+      background: rgba(29, 99, 255, 0.36);
+      border-left-color: #fef08a;
+    }
+
+    #qgisMapContainer .trail-stop-item__loc,
+    #qgisMapContainer .trail-current__label {
+      color: rgba(147, 197, 253, 0.72);
+    }
+
+    /* ---- 圖例 ---- */
+    #qgisMapContainer .legend-panel {
+      width: 252px;
+      max-height: none;
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      background: rgba(3, 12, 38, 0.92);
+      overflow: hidden;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      color: #e0f2fe;
+    }
+
+    #qgisMapContainer .legend-panel__header {
+      background: rgba(6, 20, 62, 0.96);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.26);
+    }
+
+    #qgisMapContainer .legend-panel__title {
+      color: #fef08a;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.35);
+    }
+
+    #qgisMapContainer .legend-section {
+      color: rgba(147, 197, 253, 0.72);
+    }
+
+    #qgisMapContainer .legend-item {
+      color: rgba(224, 242, 254, 0.9);
+    }
+
+    #qgisMapContainer .legend-item--clickable:hover .legend-item__label {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .legend-item__count {
+      color: rgba(147, 197, 253, 0.72);
+    }
+
+    #qgisMapContainer .legend-note {
+      border-top-color: rgba(125, 211, 252, 0.18);
+      color: rgba(147, 197, 253, 0.68);
+    }
+
+    /* ---- Leaflet 控制鈕、popup 深色寶藍化 ---- */
+    #qgisMapContainer .leaflet-bar,
+    #qgisMapContainer .leaflet-control-zoom-in,
+    #qgisMapContainer .leaflet-control-zoom-out {
+      background: rgba(6, 20, 62, 0.94) !important;
+      color: #e0f2fe !important;
+      border-color: rgba(125, 211, 252, 0.42) !important;
+    }
+
+    #qgisMapContainer .leaflet-control-zoom-in:hover,
+    #qgisMapContainer .leaflet-control-zoom-out:hover {
+      background: rgba(29, 99, 255, 0.55) !important;
+      color: #ffffff !important;
+    }
+
+    #qgisMapContainer .leaflet-control-attribution {
+      background: rgba(2, 8, 28, 0.62) !important;
+      color: rgba(224, 242, 254, 0.62) !important;
+      font-size: 0.62rem;
+    }
+
+    #qgisMapContainer .leaflet-control-attribution a {
+      color: #7dd3fc !important;
+    }
+
+    #qgisMapContainer .leaflet-popup-content-wrapper {
+      background: rgba(4, 14, 46, 0.97);
+      color: #e0f2fe;
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.62);
+    }
+
+    #qgisMapContainer .leaflet-popup-tip {
+      background: rgba(4, 14, 46, 0.97);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+    }
+
+    #qgisMapContainer .leaflet-popup-content {
+      color: #e0f2fe;
+    }
+
+    #qgisMapContainer .leaflet-popup-content th {
+      color: #fef08a;
+    }
+
+    #qgisMapContainer .leaflet-popup-content td {
+      color: rgba(224, 242, 254, 0.92);
+    }
+
+    #qgisMapContainer .leaflet-popup-content strong {
+      color: #bae6fd;
+    }
+
+    #qgisMapContainer .leaflet-popup-close-button {
+      color: #bae6fd !important;
+    }
+
+    #qgisMapContainer .popup-divider td,
+    #qgisMapContainer .leaflet-popup-content tr.popup-divider td {
+      border-top-color: rgba(125, 211, 252, 0.24);
+    }
+
+    #qgisMapContainer .popup-category {
+      color: rgba(186, 230, 253, 0.78);
+    }
+
+    #qgisMapContainer .popup-yt-link {
+      background: rgba(29, 99, 255, 0.3);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #fef08a !important;
+    }
+
+    #qgisMapContainer .popup-yt-link:hover {
+      background: rgba(29, 99, 255, 0.5);
+      border-color: #7dd3fc;
+    }
+
+    #qgisMapContainer .popup-yt-url {
+      color: rgba(147, 197, 253, 0.7);
+    }
+
+    #qgisMapContainer .trail-current__photos img {
+      background: rgba(9, 30, 88, 0.8);
+    }
+
+    #qgisMapContainer .css_Event_Map_0 {
+      text-shadow:
+        -1px -1px 0 rgba(2, 8, 28, 0.95), 1px -1px 0 rgba(2, 8, 28, 0.95),
+        -1px 1px 0 rgba(2, 8, 28, 0.95), 1px 1px 0 rgba(2, 8, 28, 0.95),
+        0 0 6px rgba(2, 8, 28, 0.9);
+    }
+
+    @media (max-width: 960px) {
+      .qgis-map-stage.has-map {
+        height: 74vh;
+        min-height: 520px;
+      }
+      #qgisMapContainer .side-panel {
+        width: 290px;
+      }
+      #qgisMapContainer .legend-panel {
+        width: 224px;
+      }
+    }
+
+    /* 左欄的記憶球按鈕：地圖變高之後，讓它貼著左欄底部，與地圖下緣對齊 */
+    .map-left-column {
+      justify-content: flex-end;
+    }
+    .memory-ball-cta-under-filter {
+      padding-bottom: 0.4rem;
+    }
+
+/* qgis2web custom CSS. Loaded after the generated map styles. */
+
+    /* ==================== 情感錨點 · 星圖導航（後端 ID: partC） ==================== */
+    #partC {
+      position: relative;
+      z-index: 2;
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 5.2rem 1.5rem 5.5rem;
+      animation: fadeIn 0.75s ease-out;
+    }
+
+    #partC.is-visible {
+      display: block;
+    }
+
+    .partc-wrapper {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .partc-top-hero {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+      min-height: 136px;
+    }
+
+    .partc-title-left {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .partc-top-hero .story-kicker {
+      margin-top: -0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .section-main-title {
+      font-size: clamp(2.06rem, 4.0vw, 2.98rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 0;
+      text-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+    }
+
+    .top-right-solid-banner {
+      position: relative;
+      flex: 0 0 min(44vw, 520px);
+      height: 136px;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 1;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 10px 26px rgba(2, 8, 28, 0.55);
+    }
+
+    .top-right-solid-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .banner-group-photo img {
+      object-position: center 12%;
+    }
+
+    .map-frameless-narrative {
+      padding: 0.35rem 0.25rem 1.35rem;
+    }
+
+    .map-frameless-narrative p {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.88;
+      color: #f0f9ff;
+      margin-bottom: 0.95rem;
+      text-shadow: 0 2px 12px rgba(2, 8, 28, 0.88);
+    }
+
+    .map-closing-center {
+      display: block;
+      margin-top: 0.95rem;
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.65;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(186, 230, 253, 0.82), 0 0 28px rgba(56, 189, 248, 0.55);
+    }
+
+    .map-workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+      margin-bottom: 2.2rem;
+    }
+
+    .map-left-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.35rem;
+    }
+
+    .map-filter-sidebar {
+      background: rgba(7, 23, 68, 0.74);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 18px;
+      padding: 1.25rem 1.15rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      flex: 1 1 auto;
+    }
+
+    .sidebar-panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ice-blue);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .sidebar-placeholder-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .sidebar-placeholder-item {
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(2, 8, 28, 0.45);
+      border: 1px dashed rgba(125, 211, 252, 0.28);
+      font-size: 0.85rem;
+      color: rgba(186, 230, 253, 0.85);
+      line-height: 1.45;
+    }
+
+    .sidebar-status-note {
+      font-size: 0.8rem;
+      color: rgba(147, 197, 253, 0.78);
+      line-height: 1.5;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(125, 211, 252, 0.18);
+    }
+
+    .qgis-map-stage {
+      min-height: 540px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(13, 44, 122, 0.65), rgba(3, 12, 38, 0.88));
+      border: 1.5px dashed rgba(125, 211, 252, 0.48);
+      box-shadow: 0 16px 40px rgba(2, 8, 28, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-stage-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.24);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      padding: 0.3rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .map-stage-heading {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.55rem;
+    }
+
+    .map-stage-desc {
+      max-width: 520px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: rgba(186, 230, 253, 0.88);
+    }
+
+    .memory-ball-cta-under-filter {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 0.25rem;
+    }
+
+    /* 手動把「留下你的金色記憶球」按鈕下移，讓左欄原本的預留空間可以全數交給 Filters/Trails 面板；
+       按鈕會靠齊地圖區塊的下緣，在視覺上與地圖底部同一水平線 */
+    .memory-ball-cta-under-filter {
+      margin-top: auto;
+      padding-bottom: 0.35rem;
+    }
+
+    .parallel-lower-row {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 1.85rem;
+      align-items: start;
+      padding: 0.2rem 0.25rem 1.8rem;
+    }
+
+    .memory-balls-trigger {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0.5rem 0.65rem;
+      transition: transform 0.28s ease;
+    }
+
+    .memory-balls-trigger:hover,
+    .memory-balls-trigger:focus-visible {
+      transform: translateY(-3px);
+    }
+
+    .memory-balls-cluster {
+      display: grid;
+      grid-template-columns: repeat(2, 118px);
+      gap: 0.7rem;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .memory-ball-orb {
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.45), rgba(29, 99, 255, 0.25));
+      filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.65)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.38));
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .memory-ball-orb:nth-child(odd) {
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .memory-ball-orb:nth-child(even) {
+      animation: gentleFloat 3.4s ease-in-out 1.2s infinite;
+    }
+
+    .memory-balls-trigger:hover .memory-ball-orb,
+    .memory-balls-trigger:focus-visible .memory-ball-orb {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 20px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 32px rgba(125, 211, 252, 0.65));
+    }
+
+    .memory-ball-orb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      clip-path: circle(44% at 50% 50%);
+      display: block;
+    }
+
+    .frameless-power-section {
+      width: 100%;
+      padding: 0;
+    }
+
+    .frameless-power-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.675rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.95rem;
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+    }
+
+    .sj-inline-diamond {
+      width: 30px;
+      height: 26px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.85));
+    }
+
+    .frameless-power-paragraph {
+      width: 100%;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.88;
+      color: #f0f9ff;
+      margin-bottom: 0.95rem;
+      text-shadow: 0 2px 12px rgba(2, 8, 28, 0.88);
+    }
+
+    .frameless-power-paragraph:last-child {
+      margin-bottom: 0;
+    }
+
+    .partc-bottom-stage-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: flex-end;
+      gap: 1.25rem;
+      margin-top: 1.8rem;
+    }
+
+    .bottom-left-slot {
+      justify-self: start;
+      padding-bottom: 0.45rem;
+    }
+
+    .bottom-right-slot {
+      justify-self: end;
+      padding-bottom: 0.25rem;
+    }
+
+    .dolls-on-button-trigger {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0.25rem 0.4rem;
+    }
+
+    .sapphire-halo-wordmark {
+      position: relative;
+      z-index: 4;
+      font-size: 2.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      margin-bottom: 0.35rem;
+      color: #60a5fa;
+      -webkit-text-stroke: 0.8px rgba(224, 242, 254, 0.85);
+      text-shadow:
+        0 0 8px rgba(186, 230, 253, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.92),
+        0 0 34px rgba(29, 99, 255, 0.85);
+      transition: filter 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
+      pointer-events: none;
+    }
+
+    .dolls-on-button-trigger:hover .sapphire-halo-wordmark,
+    .dolls-on-button-trigger:focus-visible .sapphire-halo-wordmark,
+    .dolls-on-button-trigger.is-excited .sapphire-halo-wordmark {
+      animation: excitedTremble 0.28s infinite ease-in-out;
+      color: #93c5fd;
+      text-shadow:
+        0 0 12px #ffffff,
+        0 0 24px rgba(125, 211, 252, 0.98),
+        0 0 44px rgba(29, 99, 255, 0.95);
+    }
+
+    .stage-platform-pill {
+      position: relative;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-width: auto;
+      max-width: 96vw;
+      min-height: 48px;
+      padding: 0.62rem 1.5rem;
+      border-radius: 999px;
+      background: rgba(29, 99, 255, 0.62);
+      border: 1.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      text-shadow: 0 0 12px rgba(186, 230, 253, 0.75);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.62), inset 0 0 14px rgba(125, 211, 252, 0.28);
+      transition: all 0.26s ease;
+    }
+
+    .dolls-on-button-trigger:hover .stage-platform-pill,
+    .dolls-on-button-trigger.is-excited .stage-platform-pill {
+      animation: excitedTremble 0.28s infinite ease-in-out;
+      background: rgba(29, 99, 255, 0.85);
+      box-shadow: 0 0 30px rgba(125, 211, 252, 0.9), inset 0 0 18px rgba(186, 230, 253, 0.4);
+    }
+
+    /* ==================== 回聲· 我們在這裡相遇的理由（後端 ID: partCPlus） ==================== */
+    #partCPlus {
+      position: relative;
+      z-index: 2;
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 5.2rem 1.5rem 5rem;
+      animation: fadeIn 0.75s ease-out;
+    }
+
+    #partCPlus.is-visible {
+      display: block;
+    }
+
+    .fandom-wrapper {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .partcplus-top-hero {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 1.35rem;
+      height: 136px;
+    }
+
+    .partcplus-title-left {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .partcplus-top-hero .story-kicker {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .fandom-main-title {
+      font-size: clamp(2.38rem, 4.6vw, 3.45rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 0;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+    }
+
+    .fandom-frameless-narrative {
+      padding: 0.25rem 0.25rem 1.35rem;
+    }
+
+    .fandom-frameless-narrative p {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.88;
+      color: #f0f9ff;
+      margin-bottom: 0.95rem;
+      text-shadow: 0 2px 12px rgba(2, 8, 28, 0.88);
+    }
+
+    .fandom-frameless-narrative p:last-child {
+      margin-bottom: 0;
+    }
+
+    .danmaku-tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .tag-filter-btn {
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(7, 23, 68, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      color: var(--ice-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .tag-filter-btn:hover {
+      border-color: #7dd3fc;
+      color: #ffffff;
+      background: rgba(29, 99, 255, 0.35);
+    }
+
+    .tag-filter-btn.is-active {
+      background: rgba(29, 99, 255, 0.62);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    }
+
+    .danmaku-workspace {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+      margin-bottom: 1.15rem;
+    }
+
+    .danmaku-stage {
+      position: relative;
+      height: 360px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(2, 9, 32, 0.58) 0%, rgba(4, 17, 56, 0.68) 100%),
+        url("280c9030e570a1b886a3ebbd746a2ed4.jpg") center 32% / cover no-repeat;
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      box-shadow: inset 0 0 36px rgba(2, 8, 28, 0.72), 0 14px 34px rgba(2, 8, 28, 0.65);
+      overflow: hidden;
+    }
+
+    .danmaku-stage-hint {
+      position: absolute;
+      bottom: 0.65rem;
+      right: 0.9rem;
+      font-size: 0.78rem;
+      color: rgba(224, 242, 254, 0.85);
+      text-shadow: 0 1px 6px rgba(2, 8, 28, 0.95);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .danmaku-item {
+      position: absolute;
+      left: 100%;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.36rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(7, 24, 72, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #f0f9ff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      user-select: none;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 4px 14px rgba(2, 8, 28, 0.55);
+      backdrop-filter: blur(4px);
+      animation: danmakuFly linear forwards;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      z-index: 3;
+    }
+
+    .danmaku-item.ice-tone {
+      background: rgba(12, 42, 112, 0.82);
+      border-color: rgba(186, 230, 253, 0.58);
+      color: #e0f2fe;
+    }
+
+    .danmaku-item:hover {
+      animation-play-state: paused;
+      background: rgba(29, 99, 255, 0.88);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
+      z-index: 6;
+    }
+
+    .danmaku-stage.is-paused .danmaku-item {
+      animation-play-state: paused;
+    }
+
+    .danmaku-like-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      line-height: 1;
+      padding: 0.08rem 0.24rem;
+      border-radius: 999px;
+      background: rgba(2, 8, 28, 0.45);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .danmaku-like-badge:hover {
+      transform: scale(1.18);
+      background: rgba(29, 99, 255, 0.75);
+      border-color: #ffffff;
+    }
+
+    .danmaku-like-badge.is-liked {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+    }
+
+    @keyframes danmakuFly {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(calc(-100% - 920px));
+      }
+    }
+
+    .danmaku-preview-card {
+      background: rgba(7, 23, 68, 0.76);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 18px;
+      padding: 1.35rem 1.4rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.9rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .preview-tag-heading {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      letter-spacing: 0.03em;
+      text-shadow:
+        0 0 10px rgba(56, 189, 248, 0.9),
+        0 0 22px rgba(29, 99, 255, 0.85),
+        0 0 38px rgba(125, 211, 252, 0.65);
+    }
+
+    .preview-tag-analysis {
+      font-size: 0.89rem;
+      line-height: 1.65;
+      color: #e0f2fe;
+      font-weight: 700;
+      font-style: italic;
+      padding: 0.35rem 0;
+    }
+
+    .tag-analysis-title {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      font-style: normal;
+      color: #fef08a;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 0 10px rgba(253, 224, 71, 0.55),
+        0 0 22px rgba(253, 224, 71, 0.42),
+        0 0 34px rgba(56, 189, 248, 0.35);
+      margin-bottom: 0.35rem;
+    }
+
+    .preview-tag-texts-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--sapphire-glow);
+    }
+
+    .preview-tag-text-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .preview-quote-block {
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      background: rgba(6, 20, 62, 0.62);
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preview-quote-block:hover {
+      border-color: #7dd3fc;
+      background: rgba(29, 99, 255, 0.28);
+    }
+
+    .preview-quote-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.55;
+      margin-bottom: 0.28rem;
+    }
+
+    .preview-quote-tags {
+      font-size: 0.78rem;
+      color: var(--sapphire-glow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .danmaku-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.65rem;
+    }
+
+    .danmaku-control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .danmaku-status-pill {
+      font-size: 0.84rem;
+      color: var(--ice-blue);
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(6, 20, 62, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.26);
+    }
+
+    /* 標籤系統前言說明 */
+    .tagging-intro-section {
+      margin: 1.25rem 0 1.65rem;
+      padding: 1.25rem 1.45rem;
+      border-radius: 18px;
+      background: rgba(2, 8, 28, 0.48);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      backdrop-filter: blur(6px);
+    }
+
+    .tagging-intro-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+      margin-bottom: 0.7rem;
+    }
+
+    .tagging-intro-body {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #e0f2fe;
+    }
+
+    .intro-highlight {
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    /* 頁尾結論與分析 */
+    .fandom-conclusion-section {
+      margin-top: 2.2rem;
+      padding: 1.8rem 1.65rem 2.2rem;
+      border-radius: 20px;
+      background: rgba(2, 8, 28, 0.52);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      backdrop-filter: blur(6px);
+    }
+
+    .fandom-conclusion-title {
+      font-size: clamp(2.38rem, 4.6vw, 3.45rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      text-align: center;
+      margin-bottom: 1.55rem;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+    }
+
+    .fandom-conclusion-chart {
+      margin: 1.65rem 0 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: rgba(2, 8, 28, 0.38);
+    }
+
+    .fandom-conclusion-chart img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .fandom-conclusion-body {
+      font-size: 0.92rem;
+      line-height: 1.8;
+      color: #e0f2fe;
+    }
+
+    .fandom-conclusion-body > p {
+      margin-bottom: 1.1rem;
+    }
+
+    .fandom-conclusion-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .fandom-conclusion-list li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-left: 1.15rem;
+      border-left: 3px solid rgba(56, 189, 248, 0.55);
+    }
+
+    .fandom-conclusion-list li strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .fandom-conclusion-list li span {
+      color: #bae6fd;
+    }
+
+    /* 結論區特殊強調詞彙統一使用 .soft-gold-glow 與 .blue-glow-italic */
+
+    @media (max-width: 600px) {
+      .tagging-intro-section,
+      .fandom-conclusion-section {
+        padding: 1.1rem 1.05rem;
+      }
+      .fandom-conclusion-title {
+        font-size: 1.45rem;
+      }
+      .fandom-conclusion-list li strong {
+        font-size: 1.05rem;
+      }
+    }
+
+    .quote-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 8, 28, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .quote-modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .quote-modal-card {
+      width: 100%;
+      max-width: 700px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(9, 30, 88, 0.96), rgba(4, 14, 46, 0.98));
+      border: 1px solid rgba(125, 211, 252, 0.48);
+      border-radius: 22px;
+      padding: 1.65rem 1.85rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 32px rgba(56, 189, 248, 0.28);
+    }
+
+    .quote-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+    }
+
+    .quote-modal-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .quote-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .modal-close-btn {
+      padding: 0.36rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(29, 99, 255, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: var(--ice-blue);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(29, 99, 255, 0.58);
+      color: #ffffff;
+    }
+
+    .modal-field-group {
+      margin-bottom: 1rem;
+    }
+
+    .modal-field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--sapphire-glow);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    .modal-quote-highlight {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+      line-height: 1.5;
+    }
+
+    .modal-body-text {
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: rgba(240, 249, 255, 0.94);
+    }
+
+    .modal-tags-text {
+      font-size: 0.88rem;
+      color: var(--ice-blue);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .similar-text-section {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(125, 211, 252, 0.24);
+    }
+
+    .similar-text-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+
+    .similar-text-item {
+      text-align: left;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      background: rgba(7, 23, 68, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      color: #f0f9ff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .similar-text-item:hover {
+      background: rgba(29, 99, 255, 0.42);
+      border-color: #ffffff;
+    }
+
+    .similar-text-excerpt {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin-bottom: 0.22rem;
+    }
+
+    .similar-text-meta {
+      font-size: 0.76rem;
+      color: var(--sapphire-glow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* ==================== Part D 彈出展示視窗（留下你的金色記憶球） ==================== */
+    .partd-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 8, 28, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .partd-modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    .partd-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      min-height: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(29, 99, 255, 0.36) 0%, rgba(7, 24, 74, 0.78) 46%, rgba(2, 8, 28, 0.95) 88%);
+      border: 1.5px solid rgba(186, 230, 253, 0.52);
+      border-radius: 24px;
+      padding: 1.85rem 2.1rem 5.4rem;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.82), 0 0 38px rgba(56, 189, 248, 0.34), 0 0 26px rgba(253, 224, 71, 0.18);
+    }
+
+    /* 彈出視窗背景微光星塵層（無波浪動態） */
+    .partd-bg-starfield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+
+    .partd-star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #e0f2fe;
+      box-shadow: 0 0 8px rgba(186, 230, 253, 0.9), 0 0 14px rgba(56, 189, 248, 0.75);
+      animation: lightShimmer 3.6s ease-in-out infinite;
+    }
+
+    .partd-star-diamond {
+      position: absolute;
+      width: 18px;
+      height: 16px;
+      opacity: 0.42;
+      filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.7));
+      animation: diamondLightShimmer 4.5s ease-in-out infinite;
+    }
+
+    /* 彈出視窗底部的香港城市天際線剪影 */
+    .partd-skyline-footer {
+      position: sticky;
+      bottom: -5.4rem;
+      left: 0;
+      right: 0;
+      margin: 1.25rem -2.1rem -5.4rem;
+      height: 108px;
+      pointer-events: none;
+      z-index: 1;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      overflow: hidden;
+    }
+
+    .partd-skyline-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 -4px 14px rgba(56, 189, 248, 0.32));
+    }
+
+    .partd-content-layer {
+      position: relative;
+      z-index: 3;
+    }
+
+    .partd-close-x {
+      position: relative;
+      z-index: 5;
+      float: right;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(7, 23, 68, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: var(--ice-blue);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .partd-close-x:hover {
+      background: rgba(29, 99, 255, 0.78);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: rotate(90deg);
+    }
+
+    .partd-header {
+      text-align: center;
+      margin-bottom: 1.35rem;
+      padding-left: 2.2rem;
+      padding-right: 0.5rem;
+      clear: both;
+    }
+
+    .partd-kicker {
+      display: inline-block;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      color: var(--ice-blue);
+      background: rgba(29, 99, 255, 0.26);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      padding: 0.28rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    /* 放大約 1.25 倍並增強發光效果 */
+    .partd-title {
+      font-size: 1.98rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow:
+        0 0 12px #ffffff,
+        0 0 24px rgba(253, 224, 71, 0.85),
+        0 0 42px rgba(56, 189, 248, 0.85);
+    }
+
+    .partd-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.95rem 1.15rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .partd-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .partd-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .partd-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fef08a;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+    }
+
+    .partd-input,
+    .partd-textarea {
+      width: 100%;
+      padding: 0.64rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(3, 12, 42, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      color: #f0f9ff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      backdrop-filter: blur(6px);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .partd-input::placeholder,
+    .partd-textarea::placeholder {
+      color: rgba(186, 230, 253, 0.5);
+    }
+
+    .partd-input:focus,
+    .partd-textarea:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.36);
+    }
+
+    .partd-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .partd-submit-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .partd-submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.76rem 1.75rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(29, 99, 255, 0.88), rgba(14, 116, 144, 0.88));
+      border: 1.5px solid #fef08a;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.72);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.42), 0 0 32px rgba(56, 189, 248, 0.56);
+      transition: all 0.26s ease;
+    }
+
+    .partd-submit-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 34px rgba(253, 224, 71, 0.78), 0 0 44px rgba(56, 189, 248, 0.82);
+    }
+
+    .partd-btn-diamond {
+      width: 22px;
+      height: 19px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.85));
+    }
+
+    /* Part D 生成動畫階段（增強明暗呼吸與光暈變化） */
+    .partd-generating-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.8rem 1rem 1.8rem;
+      gap: 1.45rem;
+    }
+
+    .partd-generating-stage.is-active {
+      display: flex;
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    .golden-spinner-core {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 38% 34%,
+        #ffffff 0%,
+        #fef08a 34%,
+        #facc15 62%,
+        rgba(56, 189, 248, 0.38) 84%,
+        rgba(250, 204, 21, 0.08) 100%
+      );
+      animation: goldLightDimBright 1.75s ease-in-out infinite;
+    }
+
+    .partd-generating-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fef08a;
+      animation: textDimBright 1.75s ease-in-out infinite;
+    }
+
+    /* Part D 最終金色記憶球浮現階段 */
+    .partd-result-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.2rem 0.75rem 0.5rem;
+      gap: 1.25rem;
+    }
+
+    .partd-result-stage.is-active {
+      display: flex;
+      animation: orbEmergeFromLight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .emerged-gold-orb-wrap {
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 26px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 52px rgba(56, 189, 248, 0.62));
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .emerged-gold-orb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      clip-path: circle(44% at 50% 50%);
+      display: block;
+    }
+
+    .emerged-summary-badge {
+      font-size: 0.88rem;
+      color: var(--ice-blue);
+      background: rgba(7, 23, 68, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      max-width: 92%;
+    }
+
+    .emerged-closing-message {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.65;
+      color: #fef08a;
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.78), 0 0 28px rgba(56, 189, 248, 0.62);
+    }
+
+    @keyframes goldLightDimBright {
+      0% {
+        transform: scale(0.76);
+        opacity: 0.32;
+        filter: brightness(0.65);
+        box-shadow: 0 0 10px rgba(253, 224, 71, 0.35), 0 0 18px rgba(56, 189, 248, 0.25);
+      }
+      50% {
+        transform: scale(1.24);
+        opacity: 1;
+        filter: brightness(1.42);
+        box-shadow: 0 0 46px #fde047, 0 0 88px rgba(250, 204, 21, 0.9), 0 0 110px rgba(56, 189, 248, 0.85);
+      }
+      100% {
+        transform: scale(0.76);
+        opacity: 0.32;
+        filter: brightness(0.65);
+        box-shadow: 0 0 10px rgba(253, 224, 71, 0.35), 0 0 18px rgba(56, 189, 248, 0.25);
+      }
+    }
+
+    @keyframes textDimBright {
+      0%, 100% {
+        opacity: 0.55;
+        text-shadow: 0 0 8px rgba(253, 224, 71, 0.35);
+      }
+      50% {
+        opacity: 1;
+        text-shadow: 0 0 20px rgba(253, 224, 71, 0.95), 0 0 36px rgba(56, 189, 248, 0.75);
+      }
+    }
+
+    @keyframes lightShimmer {
+      0%, 100% { opacity: 0.22; transform: scale(0.85); }
+      50% { opacity: 0.88; transform: scale(1.15); }
+    }
+
+    @keyframes diamondLightShimmer {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.72; }
+    }
+
+    @keyframes orbEmergeFromLight {
+      0% { opacity: 0; transform: scale(0.65); filter: brightness(2.2); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+
+    @keyframes excitedTremble {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+      20% { transform: translate(-3px, -2px) rotate(-1.8deg) scale(1.04); }
+      40% { transform: translate(3px, 1px) rotate(1.8deg) scale(1.04); }
+      60% { transform: translate(-2.5px, 1.5px) rotate(-1.4deg) scale(1.04); }
+      80% { transform: translate(2.5px, -1.5px) rotate(1.4deg) scale(1.04); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { transform: translateY(-0.5cm) scale(1); filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.7)) drop-shadow(0 0 32px rgba(56, 189, 248, 0.4)); }
+      50% { transform: translateY(-0.5cm) scale(1.06); filter: drop-shadow(0 0 24px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 44px rgba(56, 189, 248, 0.6)); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1120px) {
+      .story-intro-box .intro-closing-line {
+        font-size: 1.25rem;
+      }
+      .timeline-event-title {
+        font-size: 1.26rem;
+      }
+      .timeline-desc {
+        font-size: 1rem;
+      }
+      .present-desc {
+        font-size: 1.2rem;
+      }
+      .map-workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .parallel-lower-row {
+        grid-template-columns: 280px 1fr;
+        gap: 1.4rem;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .year-title-glow {
+        font-size: 3.1rem;
+      }
+      .timeline-section::before {
+        left: 22px;
+      }
+      .year-header-row {
+        justify-content: flex-start;
+        padding-left: 3.4rem;
+      }
+      .year-side-slot {
+        width: 100%;
+        text-align: left !important;
+        padding: 0 !important;
+      }
+      .timeline-row {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-left: 3.4rem;
+        gap: 1rem;
+      }
+      .timeline-side {
+        width: 100% !important;
+      }
+      .timeline-diamond-node {
+        position: absolute;
+        left: 0;
+        top: 0.5rem;
+        height: 44px;
+        align-self: auto;
+      }
+      .partc-top-hero,
+      .partcplus-top-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        height: auto;
+        min-height: auto;
+      }
+      .partcplus-title-left {
+        height: auto;
+        gap: 0.55rem;
+      }
+      .top-right-solid-banner {
+        flex: none;
+        width: 100%;
+        max-width: 540px;
+        height: 116px;
+      }
+      .map-workspace-grid,
+      .parallel-lower-row,
+      .danmaku-workspace {
+        grid-template-columns: 1fr;
+      }
+      .qgis-map-stage {
+        min-height: 400px;
+      }
+      .qgis-map-stage.has-map {
+        height: 70vh;
+        min-height: 460px;
+      }
+      .partc-bottom-stage-row {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 1.35rem;
+      }
+      .bottom-left-slot,
+      .bottom-right-slot {
+        justify-self: center;
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .portal-container {
+        padding-top: 76px;
+      }
+      .title {
+        font-size: 1.22rem;
+      }
+      .story-kicker {
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+      }
+      .fandom-main-title {
+        font-size: 1.75rem;
+        line-height: 1.15;
+      }
+      .year-title-glow {
+        font-size: 2.5rem;
+      }
+      .bottom-cityscape {
+        height: 28vh;
+      }
+      .fanlight-btn-visual {
+        width: 78px;
+        height: 124px;
+      }
+      .present-beacon-wrap {
+        width: 148px;
+        height: 148px;
+      }
+      .doll-visual-box {
+        width: 185px;
+      }
+      .timeline-date,
+      .timeline-tag,
+      .timeline-venue {
+        font-size: 0.86rem;
+      }
+      .timeline-event-title {
+        font-size: 1.18rem;
+      }
+      .timeline-subhead,
+      .timeline-desc {
+        font-size: 0.96rem;
+      }
+      .present-label {
+        font-size: 1.65rem;
+      }
+      .present-desc {
+        font-size: 1.1rem;
+      }
+      .present-future-line {
+        font-size: 1.26rem;
+      }
+      .frameless-power-title {
+        font-size: 1.38rem;
+      }
+      .warm-corner-glow-line,
+      .blue-glow-italic,
+      .blue-glow-inline {
+        font-size: 1.12rem;
+      }
+      .memory-balls-cluster {
+        grid-template-columns: repeat(2, 96px);
+        gap: 0.55rem;
+      }
+      .memory-ball-orb {
+        width: 92px;
+        height: 92px;
+      }
+      .sapphire-halo-wordmark {
+        font-size: 1.55rem;
+      }
+      .stage-platform-pill {
+        font-size: 0.84rem;
+        min-height: 44px;
+        padding: 0.52rem 1.05rem;
+      }
+      .partd-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .partd-modal-card {
+        padding: 1.5rem 1.25rem 4.8rem;
+      }
+      .partd-skyline-footer {
+        margin: 1rem -1.25rem -4.8rem;
+        bottom: -4.8rem;
+        height: 88px;
+      }
+      .partd-title {
+        font-size: 1.56rem;
+      }
+      .partd-submit-btn {
+        font-size: 0.88rem;
+        padding: 0.68rem 1.15rem;
+      }
+      .emerged-gold-orb-wrap {
+        width: 205px;
+        height: 205px;
+      }
+      #partB,
+      #partC,
+      #partCPlus {
+        padding-top: 6.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 共用動態畫布：上半部星空與鑽石 SJ 標誌 + 5 層星點光波 -->
+  <canvas id="waveCanvas"></canvas>
+
+  <!-- 共用頁面底部的香港城市天際線 -->
+  <div class="bottom-cityscape" id="bottomCityscape" aria-hidden="true">
+    <svg class="bottom-city-svg" viewBox="0 0 1440 280" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 190 Q190 125 410 165 T820 132 T1220 162 L1440 145 L1440 280 L0 280 Z" fill="#051238" opacity="0.88" />
+      <g fill="#071b4f" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1">
+        <rect x="38" y="146" width="46" height="134" />
+        <rect x="98" y="122" width="56" height="158" />
+        <rect x="168" y="156" width="50" height="124" />
+        <rect x="232" y="130" width="44" height="150" />
+        <rect x="296" y="108" width="48" height="172" />
+        <polygon points="296,108 320,62 344,108" fill="#08205c" />
+        <line x1="320" y1="36" x2="320" y2="62" stroke="#7dd3fc" stroke-width="1.6" />
+        <polygon points="370,280 370,136 402,72 434,168 434,280" fill="#092466" />
+        <line x1="402" y1="42" x2="402" y2="72" stroke="#bae6fd" stroke-width="1.6" />
+        <line x1="370" y1="136" x2="434" y2="202" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.2" />
+        <line x1="434" y1="168" x2="370" y2="232" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.2" />
+        <rect x="454" y="146" width="58" height="134" />
+        <rect x="524" y="126" width="50" height="154" />
+        <path d="M588 280 C596 208, 662 208, 675 280 C688 212, 748 212, 758 280 Z" fill="#08215e" />
+        <rect x="790" y="50" width="68" height="230" rx="4" fill="#0a276e" />
+        <line x1="824" y1="26" x2="824" y2="50" stroke="#bae6fd" stroke-width="1.8" />
+        <line x1="807" y1="56" x2="807" y2="280" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="1" />
+        <line x1="841" y1="56" x2="841" y2="280" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="1" />
+        <rect x="874" y="130" width="52" height="150" />
+        <rect x="940" y="110" width="56" height="170" />
+        <circle cx="968" cy="110" r="18" fill="#08205c" />
+        <rect x="1012" y="144" width="60" height="136" />
+        <rect x="1086" y="122" width="48" height="158" />
+        <rect x="1148" y="148" width="64" height="132" />
+        <rect x="1226" y="132" width="54" height="148" />
+        <rect x="1294" y="152" width="68" height="128" />
+        <rect x="1376" y="136" width="54" height="144" />
+      </g>
+      <g fill="#bae6fd" opacity="0.62">
+        <rect x="308" y="122" width="4" height="4" rx="1" />
+        <rect x="319" y="122" width="4" height="4" rx="1" />
+        <rect x="330" y="122" width="4" height="4" rx="1" />
+        <rect x="803" y="72" width="4" height="4" rx="1" />
+        <rect x="815" y="72" width="4" height="4" rx="1" />
+        <rect x="832" y="72" width="4" height="4" rx="1" />
+        <rect x="844" y="72" width="4" height="4" rx="1" />
+        <rect x="803" y="92" width="4" height="4" rx="1" />
+        <rect x="832" y="92" width="4" height="4" rx="1" />
+        <rect x="844" y="92" width="4" height="4" rx="1" />
+        <rect x="952" y="128" width="4" height="4" rx="1" />
+        <rect x="965" y="128" width="4" height="4" rx="1" />
+        <rect x="1026" y="158" width="4" height="4" rx="1" />
+        <rect x="1039" y="158" width="4" height="4" rx="1" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- 全站頂部導覽列 -->
+  <nav class="global-nav-bar" id="globalNavBar" aria-label="頁面導覽選單">
+    <div class="nav-group-left">
+      <button type="button" class="nav-pill-btn" data-nav-target="partA">← 序章 · 點亮第一顆星</button>
+      <button type="button" class="nav-pill-btn" data-nav-target="partB">寶藍軌跡 · 記憶年表</button>
+      <button type="button" class="nav-pill-btn" data-nav-target="partC">情感錨點 · 星圖導航</button>
+      <button type="button" class="nav-pill-btn" data-nav-target="partCPlus">回聲· 我們在這裡相遇的理由</button>
+    </div>
+    <div class="nav-group-right">
+      <button type="button" class="nav-pill-btn" id="jumpToDollsBtn" style="display:none;">前往星圖入口 ↓</button>
+    </div>
+  </nav>
+
+  <!-- ==================== 序章 · 點亮第一顆星（後端 ID: partA） ==================== -->
+  <section id="partA" aria-label="序章 · 點亮第一顆星">
+    <main class="portal-container">
+      <div class="theme-badge">우리는 슈퍼주니어예요 · THE LAST MAN STANDING</div>
+      <h1 class="title">Super Junior · Hong Kong Memory Map</h1>
+
+      <div class="story-focus-zone">
+        <p class="subtitle">
+          <span class="subtitle-line">從匯聚在一起點亮寶藍海的成千上萬點點星光出發</span>
+          <span class="subtitle-line">走進 ELF 與 Super Junior 在香港城市空間中持續書寫的情感記憶。</span>
+        </p>
+
+        <button type="button" class="fanlight-trigger" id="fanlightBtn" aria-label="點亮手燈，進入 Super Junior 在香港的軌跡">
+          <div class="fanlight-btn-visual" id="fanlightVisual">
+            <svg viewBox="0 0 104 166" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M40 82 L64 82 L59.5 148 C59.5 151.5 44.5 151.5 44.5 148 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.2" />
+              <line x1="42" y1="130" x2="62" y2="130" stroke="#94a3b8" stroke-width="1.4" />
+              <rect x="44.5" y="142" width="15" height="7" rx="2" fill="#1d63ff" />
+              <circle cx="52" cy="96" r="3.4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+
+              <polygon points="24,14 80,14 96,43 52,83 8,43" fill="#092366" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round" />
+              <line x1="24" y1="14" x2="35" y2="43" stroke="#7dd3fc" stroke-width="1.3" opacity="0.65" />
+              <line x1="80" y1="14" x2="69" y2="43" stroke="#7dd3fc" stroke-width="1.3" opacity="0.65" />
+              <line x1="8" y1="43" x2="96" y2="43" stroke="#bae6fd" stroke-width="1.3" opacity="0.55" />
+
+              <path
+                d="M65 24 H34 L25 38 H58 L46 53 H31"
+                stroke="#38bdf8"
+                stroke-width="7.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.72"
+              />
+              <path
+                d="M65 24 H34 L25 38 H58 L46 53 H31"
+                stroke="#ffffff"
+                stroke-width="4.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d="M72 24 L84 43 L52 72 L38 58"
+                stroke="#38bdf8"
+                stroke-width="7.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.72"
+              />
+              <path
+                d="M72 24 L84 43 L52 72 L38 58"
+                stroke="#ffffff"
+                stroke-width="4.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="fanlight-caption">LIGHT UP THE WORLD · 進入故事 →</div>
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 寶藍軌跡 · 記憶年表（後端 ID: partB） ==================== -->
+  <section id="partB" aria-label="寶藍軌跡 · 記憶年表">
+    <div class="story-wrapper">
+      <header class="story-header">
+        <span class="story-kicker">DELIGHT 네가 있는 지금 이곳에 · 함께하는 모든 시간에</span>
+        <h2 class="story-title">寶藍軌跡 · 記憶年表</h2>
+
+        <div class="story-intro-box">
+          <p>對多數人來說，香港是一座由金融、電影與政治組成的城市；但對 Super Junior 的粉絲來說，它同時也是一張佈滿<span class="gold-highlight">金色記憶球</span>的記憶地圖。</p>
+          <p>這個計畫嘗試用數位地圖，把 Super Junior 與 ELF 在香港的片段記憶，收集成一張可以被「再次走過」的路線圖，看見粉絲如何透過排隊、聚會、打卡，把普通地點變成只屬於我們的記憶座標。那些看似日常的地點，其實都藏著我們與他們，在這座城市共同發光過的證據。</p>
+          <p class="intro-closing-line">如果你願意，就來跟我一起看看粉絲與偶像如何在這座城市，悄悄疊出另一層屬於他們的小故事吧。</p>
+        </div>
+      </header>
+
+      <div class="timeline-section" id="timelineContainer"></div>
+
+      <div class="timeline-present-wrapper" id="presentNode">
+        <div class="present-beacon-wrap" aria-hidden="true">
+          <img
+            src="Gemini_Generated_Image_6wj2bd6wj2bd6wj2.jpeg"
+            alt="金色記憶球"
+            class="present-beacon-img"
+            onerror="this.parentElement.style.display='none';"
+          />
+        </div>
+        <div class="present-frameless-text">
+          <span class="present-label">PRESENT</span>
+          <p class="present-desc">記憶是持續生成的社會實作（social practice），而不是已完成的「史實」列表。</p>
+          <span class="present-future-line">「我們現在正在一起建構未來的記憶」</span>
+        </div>
+        <div class="present-photo-below">
+          <img
+            src="Present.jpeg"
+            alt="PRESENT 團體合照與手寫訊息"
+            loading="lazy"
+            onerror="this.parentElement.style.display='none';"
+          />
+        </div>
+      </div>
+
+      <div class="doll-cta-section">
+        <button type="button" class="doll-map-trigger" id="dollMapBtn" aria-label="進入情感錨點 · 星圖導航">
+          <div class="doll-visual-box" id="dollVisualBox">
+            <img
+              src="9c9d49c6-33a2-47bb-a0a6-0701d7edd4c5.webp"
+              alt="Super Junior 寶藍娃娃金字塔"
+              class="doll-img"
+              onerror="document.getElementById('dollVisualBox').classList.add('use-fallback');"
+            />
+
+            <svg class="doll-fallback-svg" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(180, 32)" style="filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.75));">
+                <polygon points="-24,-18 24,-18 36,0 0,28 -36,0" stroke="#ffffff" stroke-width="5.5" fill="rgba(255, 255, 255, 0.08)" stroke-linejoin="round" />
+                <path d="M12,-10 H-14 L-20,0 H10 L0,11 H-14" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M18,-10 L26,0 L0,20 L-10,10" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <defs>
+                <path id="dollBodyFallback" d="M-32,20 C-32,-14 -18,-28 0,-28 C18,-28 32,-14 32,20 C32,27 25,30 16,30 L-16,30 C-25,30 -32,27 -32,20 Z" />
+              </defs>
+              <g transform="translate(142, 92)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <path d="M-16,-10 Q-11,-14 -6,-9 M6,-9 Q11,-14 16,-10" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+                <circle cx="-11" cy="-3" r="2.5" fill="#263b7a" />
+                <circle cx="11" cy="-3" r="2.5" fill="#263b7a" />
+                <ellipse cx="-16" cy="3" rx="3.2" ry="2" fill="#f59eb8" opacity="0.8" />
+                <ellipse cx="16" cy="3" rx="3.2" ry="2" fill="#f59eb8" opacity="0.8" />
+                <path d="M-7,4 Q-3.5,9 0,4 Q3.5,9 7,4" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(220, 92)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <circle cx="-10" cy="-2" r="2.6" fill="#263b7a" />
+                <circle cx="10" cy="-2" r="2.6" fill="#263b7a" />
+                <circle cx="-7" cy="2" r="1.2" fill="#263b7a" />
+                <ellipse cx="-15" cy="3" rx="3" ry="1.8" fill="#f59eb8" opacity="0.8" />
+                <ellipse cx="15" cy="3" rx="3" ry="1.8" fill="#f59eb8" opacity="0.8" />
+                <path d="M-9,5 Q0,11 9,5" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(104, 156)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <circle cx="-11" cy="-3" r="2.5" fill="#263b7a" />
+                <circle cx="11" cy="-3" r="2.5" fill="#263b7a" />
+                <circle cx="0" cy="2" r="3.5" fill="#ef4444" />
+                <ellipse cx="0" cy="11" rx="3.2" ry="4.2" fill="#1e293b" />
+              </g>
+              <g transform="translate(181, 158)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <path d="M-15,-2 Q-10,3 -5,-2 M5,-2 Q10,3 15,-2" stroke="#263b7a" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                <ellipse cx="-16" cy="3" rx="3.2" ry="2" fill="#f59eb8" opacity="0.8" />
+                <ellipse cx="16" cy="3" rx="3.2" ry="2" fill="#f59eb8" opacity="0.8" />
+                <path d="M-7,5 Q0,10 7,5" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(258, 156)">
+                <polygon points="10,-34 15,-24 20,-30 22,-22 27,-25 23,-17 11,-20" fill="#facc15" stroke="#b45309" stroke-width="1.2" />
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <circle cx="-10" cy="-2" r="2.5" fill="#263b7a" />
+                <circle cx="10" cy="-2" r="2.5" fill="#263b7a" />
+                <circle cx="0" cy="2.5" r="3.2" fill="#ef4444" />
+                <path d="M-9,7 Q0,13 9,7" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(65, 222)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <circle cx="-10" cy="-2" r="2.5" fill="#263b7a" />
+                <circle cx="10" cy="-2" r="2.5" fill="#263b7a" />
+                <path d="M-7,5 Q-3.5,9 0,5 Q3.5,9 7,5" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(142, 222)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <ellipse cx="-10" cy="-2" rx="3.2" ry="4.5" fill="#ffffff" stroke="#263b7a" stroke-width="2" />
+                <ellipse cx="10" cy="-2" rx="3.2" ry="4.5" fill="#ffffff" stroke="#263b7a" stroke-width="2" />
+                <path d="M-6,10 Q0,5 6,10" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(219, 222)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <path d="M-14,-4 L-6,0 L-14,4 M14,-4 L6,0 L14,4" stroke="#263b7a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M-4,5 Q0,9 4,5" stroke="#263b7a" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(296, 222)">
+                <use href="#dollBodyFallback" fill="#a8d1f7" stroke="#8abcf0" stroke-width="2" />
+                <circle cx="-10" cy="-3" r="3.8" fill="#ffffff" stroke="#263b7a" stroke-width="2" />
+                <circle cx="10" cy="-3" r="3.8" fill="#ffffff" stroke="#263b7a" stroke-width="2" />
+                <circle cx="-10" cy="-3" r="1.4" fill="#263b7a" />
+                <circle cx="10" cy="-3" r="1.4" fill="#263b7a" />
+                <path d="M-10,-8 L-12,-13 M-7,-9 L-7,-14 M7,-9 L7,-14 M10,-8 L12,-13" stroke="#263b7a" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M-8,6 Q0,13 8,6 Z" fill="#ffffff" stroke="#263b7a" stroke-width="1.8" />
+              </g>
+            </svg>
+          </div>
+          <span class="doll-cta-label">進入情感錨點 · 星圖導航</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 情感錨點 · 星圖導航（後端 ID: partC） ==================== -->
+  <section id="partC" aria-label="情感錨點與星圖導航">
+    <div class="partc-wrapper">
+      <header class="section-header-compact">
+        <div class="partc-top-hero">
+          <div class="partc-title-left">
+            <span class="story-kicker">마음과 마음 사이를 이어주는 · UNFOLDING ROAD FOR ME</span>
+            <h2 class="section-main-title">我們的記憶錨點 · 在香港一起走過的地方</h2>
+          </div>
+
+          <div class="top-right-solid-banner" aria-hidden="true">
+            <img
+              src="5114897b6846bc7b112bcccae4467b10 (1).jpg"
+              alt="Super Junior 橫幅"
+            />
+          </div>
+        </div>
+
+        <div class="map-frameless-narrative">
+          <p>記憶不只留在年份、專輯或場次名稱裡，也存放在街口、港邊、場館門口，和粉絲曾經聚在一起的每一個角落。這張地圖，把粉絲生涯裡散落的碎片，整理成一條可以回頭再走一次的路線：<span class="soft-gold-glow">在香港，我曾在哪裡因為 Super Junior 而被觸動？</span>當你在地圖上移動、點開每一個點，你正在用自己的方式安排這些記憶的順序——有人會沿著地鐵線看，有人沿著海岸線看，有人只追隨某一位成員的足跡。這些瞬間都不是你一個人的小故事，而是<span class="starlight-moment-glow">城市裡曾經亮起過的共同時刻</span>。</p>
+          <p>
+            那些看似個人的哭與笑，其實都在這座城市的某個座標上被看見，而 K‑pop 的記憶，也因此成為城市故事的一部分。<span class="soft-gold-glow">K‑pop 粉絲文化也是城市文化的一部分。</span>
+            <span class="map-closing-center">這張香港地圖，試著把這一代人的流行文化記憶，好好畫進城市歷史裡。</span>
+          </p>
+        </div>
+      </header>
+
+      <div class="map-workspace-grid">
+        <!-- QGIS / qgis2web 互動地圖（透過 iframe 嵌入獨立地圖頁） -->
+        <div class="qgis-map-stage has-map" id="qgisMapContainer">
+          <iframe
+            src="qgis2web_2026_11_29-21_45_56_703988/index_v2.html"
+            title="Super Junior 香港粉絲記憶互動地圖"
+            loading="lazy"
+            allow="fullscreen"
+          ></iframe>
+        </div>
+      </div>
+
+      <div class="parallel-lower-row">
+        <div class="memory-ball-cta-under-filter">
+          <button
+            type="button"
+            class="memory-balls-trigger"
+            id="openPartDModalBtn"
+            aria-label="留下你的金色記憶球"
+          >
+            <div class="memory-balls-cluster" aria-hidden="true">
+              <div class="memory-ball-orb">
+                <img src="Gemini_Generated_Image_6wj2bd6wj2bd6wj2.jpeg" alt="" />
+              </div>
+              <div class="memory-ball-orb">
+                <img src="GB1.jpeg" alt="" />
+              </div>
+              <div class="memory-ball-orb">
+                <img src="GB2.jpeg" alt="" />
+              </div>
+              <div class="memory-ball-orb">
+                <img src="GB3.jpeg" alt="" />
+              </div>
+            </div>
+            <span class="sapphire-glow-btn">留下你的金色記憶球</span>
+          </button>
+        </div>
+
+        <section class="frameless-power-section" aria-label="那些寫在文字裡的力量：城市裡的情感坐標">
+          <h3 class="frameless-power-title">
+            <svg class="sj-inline-diamond" viewBox="0 0 60 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="15,6 45,6 55,22 30,46 5,22" fill="#0d2c7a" stroke="#e0f2fe" stroke-width="4" stroke-linejoin="round" />
+              <path d="M38 14 H19 L14 23 H35 L27 32 H17" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M43 14 L50 23 L30 41 L22 33" stroke="#7dd3fc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>那些寫在文字裡的力量：城市裡的情感坐標</span>
+          </h3>
+          <p class="frameless-power-paragraph">
+            在這些粉絲敘事裡，常常出現的字眼是<span class="soft-gold-glow">「愛」</span>、<span class="soft-gold-glow">「力量」</span>、<span class="soft-gold-glow">「喜歡」</span>、<span class="soft-gold-glow">「相信」</span>——對他們來說，追的不是一個遙遠的偶像，而是<span class="starlight-moment-glow">一份陪著自己走下去的信念</span>：在低潮時被拉了一把，在平凡的日子裡多了<span class="starlight-moment-glow">一個前進的理由</span>。追星的過程，不只是仰望，也是學習與內化——把自己欣賞的特質，變成推動自己的力量試著<span class="soft-gold-glow">成為更喜歡的自己</span>。那種被偶像<span class="soft-gold-glow">「救贖」</span>的感覺是很真實、很堅定的，也因此，他們願意一次又一次投入時間和情感。
+          </p>
+          <p class="frameless-power-paragraph">
+            這裏想做的是把這些敘事整理在一起，成為城市裡的一組組情感坐標。讓圈內人看見彼此的共鳴，也讓圈外人有機會理解，為什麼有一群人這麼堅定地被「喜歡」支撐著。
+            <span class="warm-corner-glow-line">原本只是中性的城市空間，也因為這樣的情感，被慢慢轉化為有溫度的城市角落。</span>
+          </p>
+        </section>
+      </div>
+
+      <div class="partc-bottom-stage-row">
+        <div class="bottom-left-slot">
+          <button type="button" class="nav-pill-btn" data-nav-target="partB">← 回到寶藍軌跡 · 記憶年表</button>
+        </div>
+
+        <div aria-hidden="true"></div>
+
+        <div class="bottom-right-slot">
+          <button
+            type="button"
+            class="dolls-on-button-trigger"
+            id="openFandomVoicesBtn"
+            aria-label="前往回聲· 我們在這裡相遇的理由"
+          >
+            <span class="sapphire-halo-wordmark" aria-hidden="true">슈퍼주니어💙ELF</span>
+            <span class="stage-platform-pill">→ 回聲· 我們在這裡相遇的理由</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 回聲· 我們在這裡相遇的理由（後端 ID: partCPlus） ==================== -->
+  <section id="partCPlus" aria-label="回聲· 我們在這裡相遇的理由">
+    <div class="fandom-wrapper">
+      <header class="section-header-compact">
+        <div class="partcplus-top-hero">
+          <div class="partcplus-title-left">
+            <span class="story-kicker">I AM READY FOR YOU NOW· 우리의 의미 오늘도 제대로 보여줄게</span>
+            <h2 class="fandom-main-title">回聲· 我們在這裡相遇的理由</h2>
+          </div>
+
+          <div class="top-right-solid-banner banner-group-photo" aria-hidden="true">
+            <img
+              src="9f1e5f4723e856eb7ba4137ec2710993.jpg"
+              alt="Super Junior 團體橫幅"
+            />
+          </div>
+        </div>
+
+        <div class="fandom-frameless-narrative">
+          <p>從粉絲的文字出發，我們想收集的是<span class="soft-gold-glow">那些看似微小、卻在心裡迴盪很久的瞬間</span>：可能是一場演唱會前在地鐵裡偷偷掉的眼淚、通勤路上耳機裡循環的一句歌詞、某次生日時在貼文底下收到的一句回覆，或只是在日常很疲憊的一天裡，突然被一支舞台影片拉回現場的心跳。這些被寫進留言、貼文、私訊或手帳裡的細節，其實都是粉絲和偶像之間彼此確認<span class="soft-gold-glow">「我在這裡」</span>的方式。</p>
+          <p>
+            在這裡，我們試著把這些零散的句子，整理成一組組可以被看見的<span class="soft-gold-glow">相遇理由</span>。你可以透過<strong>下方</strong>的標籤與篩選，找到和自己情緒相近的片段，也可以隨機點開某一條彈幕，讀讀陌生粉絲的告白、感謝或道別。當這些故事被並列在同一個版面上時，它們不再只是單獨的告白，而像是一片片堆疊起來的聲浪——<span class="blue-glow-italic">讓我們知道，原來自己並不是一個人在喜歡，也不是一個人在被這份喜歡支撐著走下去。</span>
+          </p>
+        </div>
+      </header>
+
+      <!-- 動態產生 Meaning_Tag 與 Super Junior Fandom / Meanings of Fandom 篩選按鈕 -->
+      <div class="danmaku-tag-bar" id="danmakuTagBar" role="tablist" aria-label="情緒標籤篩選"></div>
+
+      <!-- 標籤系統前言說明 -->
+      <section class="tagging-intro-section" aria-label="標籤分類系統前言">
+        <h3 class="tagging-intro-title">前言：標籤分類系統所揭示的文本全貌</h3>
+        <p class="tagging-intro-body">
+          本數位人文（Digital Humanities）專題透過對社交媒體上共 87 則粉絲貼文進行系統性的<strong class="intro-highlight">文本編碼（Text Tagging）</strong>，建構出 <strong class="intro-highlight">11 個核心意義與情感標籤</strong>（共計 205 次標註，平均每則貼文同時承載 2.36 種情感或意義維度）。這套標籤系統顯示，粉絲在社群平台上的書寫並非單純的情緒宣洩或表面崇拜，而是<strong class="intro-highlight">一種高度複合的意義建構實踐</strong>——同一段文字往往同時交織著對偶像的深情、對現實困境的自我療癒，以及對自我成長與群體歸屬的反思。
+        </p>
+      </section>
+
+      <div class="danmaku-workspace">
+        <div class="danmaku-stage" id="danmakuStage" aria-label="粉絲語錄彈幕播放區">
+          <span class="danmaku-stage-hint">點擊彈幕查看詳情 · 點擊右側 💙 按讚亮燈 · 滑鼠移上可暫停</span>
+        </div>
+
+        <!-- 右側欄位：顯示該標籤的短析說明 + 該標籤下的文本清單（點擊文本可切換焦點與詳情） -->
+        <aside class="danmaku-preview-card" id="danmakuPreviewCard" aria-label="標籤分析與文本列表">
+          <div class="preview-tag-heading" id="previewTagTitle">標籤解析：Love_Affection · 愛與深情</div>
+          <div class="preview-tag-analysis" id="previewTagAnalysis"></div>
+          <div class="preview-tag-texts-label" id="previewTagTextsCount">此標籤下的文本</div>
+          <div class="preview-tag-text-list" id="previewTagTextList"></div>
+        </aside>
+      </div>
+
+      <div class="danmaku-controls-bar">
+        <div class="danmaku-control-group">
+          <button type="button" class="nav-pill-btn" id="toggleDanmakuBtn">暫停彈幕</button>
+          <button type="button" class="nav-pill-btn" id="refreshDanmakuBtn">重新整理彈幕</button>
+          <span class="danmaku-status-pill" id="danmakuStatusLabel">目前顯示：全部標籤</span>
+        </div>
+
+        <button type="button" class="nav-pill-btn" data-nav-target="partC">← 回到情感錨點 · 星圖導航</button>
+      </div>
+
+      <!-- 頁尾結論與分析 -->
+      <section class="fandom-conclusion-section" aria-label="粉絲社群結論分析">
+        <h3 class="fandom-conclusion-title">為何粉絲社群（Fandom）如此深刻且充滿熱情？</h3>
+
+        <div class="fandom-conclusion-body">
+          <p>從數據分布與標籤共現（Co-occurrence）規律中，我們可以看見三個解釋「粉絲為何如此投入且深情」的核心文化與心理機制：</p>
+
+          <ul class="fandom-conclusion-list">
+            <li>
+              <strong>情感的「功能性轉化」：從單向仰望到心理韌性系統</strong>
+              <span>數據顯示，佔比最高的 Love_Affection（55.2%） 並非孤立存在，而是高度與 Strength_Support（34.5%）、Hope（21.8%） 及 Healing_Comforts（17.2%） 緊密相連。這說明粉絲的熱情之所以歷久彌新，是因為這份愛在現實生活中發揮了實質的<span class="soft-gold-glow">「心理調節與支撐功能」</span>——<span class="blue-glow-inline">偶像成為抵禦現實壓力的緩衝墊，將抽象的情感喜愛轉化為具體的生活動能。</span></span>
+            </li>
+            <li>
+              <strong>「投射式自我實現」：追星作為自我重塑的鏡像</strong>
+              <span>結合 Growth_Inspiration（20.7%）、Salvation_Reason_to_Live（14.9%） 與 Self_Acceptance（9.2%） 可以發現，追星並非外界刻板印象中的「逃避現實」，反而是許多粉絲重新認識並肯定自我的途徑。粉絲在偶像身上看見自己所<span class="soft-gold-glow">欣賞的特質</span>（如真誠、堅韌、專業），進而將其內化為<span class="soft-gold-glow">自我成長的動力</span>，完成從「仰望他人」到<span class="blue-glow-inline">「接納並成就自己」的心理轉化。</span></span>
+            </li>
+            <li>
+              <strong>集體儀式感所建構的「雙向奔赴」共同體</strong>
+              <span>Connection_Bonding（19.5%）、Identity_Belonging（18.4%） 與 Happiness（19.5%） 的高度重合顯示，演唱會、應援活動與週年紀念等集體儀式，讓分散的個體獲得強烈的在場感與被理解感。當粉絲感受到自己的付出與偶像的努力正在<span class="soft-gold-glow">「共同書寫一段歷史」</span>時，這份熱情便超越了單純的娛樂消費，昇華為<span class="blue-glow-inline">一種具有高度忠誠度與生命意義的情感共同體。</span></span>
+            </li>
+          </ul>
+        </div>
+
+        <figure class="fandom-conclusion-chart">
+          <img
+            src="Code_Generated_Image (1).jpeg"
+            alt="粉絲情感標籤分布與共現分析圖表"
+            loading="lazy"
+            onerror="this.parentElement.style.display='none';"
+          />
+        </figure>
+      </section>
+    </div>
+  </section>
+
+  <!-- 彈幕點擊詳情視窗（Modal） -->
+  <div class="quote-modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+    <div class="quote-modal-card">
+      <div class="quote-modal-header">
+        <h3 class="quote-modal-title" id="quoteModalTitle">粉絲語錄詳情</h3>
+        <div class="quote-modal-actions">
+          <button type="button" class="modal-close-btn" id="modalLikeBtn">💙 按讚</button>
+          <button type="button" class="modal-close-btn" id="closeQuoteModalBtn">關閉</button>
+        </div>
+      </div>
+      <div class="modal-field-group">
+        <span class="modal-field-label">HIGHLIGHT QUOTE</span>
+        <p class="modal-quote-highlight" id="modalQuoteText"></p>
+      </div>
+      <div class="modal-field-group">
+        <span class="modal-field-label">FULL_TEXT（完整文本）</span>
+        <p class="modal-body-text" id="modalFullText"></p>
+      </div>
+      <div class="modal-field-group">
+        <span class="modal-field-label">MEANING ANALYSIS（情感標籤解析）</span>
+        <p class="preview-tag-analysis" id="modalAnalysisText"></p>
+      </div>
+      <div class="modal-field-group">
+        <span class="modal-field-label">TAGS（含 Meaning_Tag 與 Super Junior_Related）</span>
+        <p class="modal-tags-text" id="modalTagsText"></p>
+      </div>
+
+      <!-- 底部相似文本區塊：點擊可直接跳轉檢視該筆文本 -->
+      <div class="similar-text-section">
+        <span class="modal-field-label">SIMILAR TEXT（相似文本 · 點擊切換）</span>
+        <div class="similar-text-list" id="modalSimilarList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Part D 彈出展示視窗（留下你的金色記憶球） ==================== -->
+  <div class="partd-modal-backdrop" id="partDModal" role="dialog" aria-modal="true" aria-labelledby="partDModalTitle">
+    <div class="partd-modal-card" id="partDModalCard">
+      <!-- 背景微光星塵與鑽石 SJ 標誌 -->
+      <div class="partd-bg-starfield" id="partDStarfield" aria-hidden="true"></div>
+
+      <div class="partd-content-layer">
+        <button type="button" class="partd-close-x" id="closePartDModalBtn" aria-label="關閉視窗並返回地圖頁面">✕</button>
+
+        <div class="partd-header">
+          <span class="partd-kicker">우리는 엘프에요 · Ever Lasting Friends</span>
+          <h3 class="partd-title" id="partDModalTitle">留下你的金色記憶球</h3>
+        </div>
+
+        <!-- 步驟 1：資訊填寫表單（展示用） -->
+        <form id="partDFormStage">
+          <div class="partd-form-grid">
+            <div class="partd-field">
+              <label class="partd-label" for="memPlaceName">地點名稱</label>
+              <input type="text" id="memPlaceName" class="partd-input" placeholder="例如：亞洲國際博覽館 Arena / 旺角某間咖啡店" />
+            </div>
+
+            <div class="partd-field">
+              <label class="partd-label" for="memAddress">地址</label>
+              <input type="text" id="memAddress" class="partd-input" placeholder="例如：香港大嶼山航展道 1 號" />
+            </div>
+
+            <div class="partd-field">
+              <label class="partd-label" for="memActivity">於該處發生的活動</label>
+              <input type="text" id="memActivity" class="partd-input" placeholder="例如：SUPER SHOW 10 香港站 / 生日應援咖啡廳打卡" />
+            </div>
+
+            <div class="partd-field">
+              <label class="partd-label" for="memDate">活動日期</label>
+              <input type="text" id="memDate" class="partd-input" placeholder="例如：2025 年 9 月 6 日" />
+            </div>
+
+            <div class="partd-field full-span">
+              <label class="partd-label" for="memMembers">相關成員或小分隊</label>
+              <input type="text" id="memMembers" class="partd-input" placeholder="例如：Super Junior 全體 / Super Junior-D&E / 厲旭" />
+            </div>
+
+            <div class="partd-field full-span">
+              <label class="partd-label" for="memStory">為何這對您而言值得紀念？</label>
+              <textarea id="memStory" class="partd-textarea" placeholder="寫下那個瞬間發生的事、當時的心情，或這段回憶對你的意義⋯⋯"></textarea>
+            </div>
+          </div>
+
+          <div class="partd-submit-wrap">
+            <button type="submit" class="partd-submit-btn">
+              <span>⭐ 寫下一個座標，丟下一顆屬於你的金色記憶球</span>
+              <svg class="partd-btn-diamond" viewBox="0 0 60 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polygon points="15,6 45,6 55,22 30,46 5,22" fill="#0d2c7a" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+                <path d="M38 14 H19 L14 23 H35 L27 32 H17" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M43 14 L50 23 L30 41 L22 33" stroke="#7dd3fc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- 步驟 2：正在生成記憶球動畫 -->
+        <div class="partd-generating-stage" id="partDGeneratingStage" aria-live="polite">
+          <div class="golden-spinner-core" aria-hidden="true"></div>
+          <p class="partd-generating-text">正在生成屬於你的金色記憶球。。。</p>
+        </div>
+
+        <!-- 步驟 3：金色記憶球從光芒中浮現 -->
+        <div class="partd-result-stage" id="partDResultStage" aria-live="polite">
+          <div class="emerged-gold-orb-wrap">
+            <img
+              src="Gemini_Generated_Image_kqxd4ekqxd4ekqxd.jpeg"
+              alt="專屬你的金色記憶球"
+              class="emerged-gold-orb-img"
+            />
+          </div>
+          <div class="emerged-summary-badge" id="emergedSummaryBadge"></div>
+          <p class="emerged-closing-message">讓就讓我們一起繼續創造更多屬於我們的金色記憶球吧!</p>
+        </div>
+      </div>
+
+      <!-- 彈出視窗底部的香港天際線剪影 -->
+      <div class="partd-skyline-footer" aria-hidden="true">
+        <svg class="partd-skyline-svg" viewBox="0 0 960 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 78 Q150 42 320 68 T640 48 T960 64 L960 120 L0 120 Z" fill="#05133b" opacity="0.92" />
+          <g fill="#081f5c" stroke="#7dd3fc" stroke-opacity="0.34" stroke-width="1">
+            <rect x="34" y="54" width="34" height="66" />
+            <rect x="82" y="42" width="42" height="78" />
+            <rect x="138" y="62" width="36" height="58" />
+            <polygon points="194,120 194,48 216,18 238,64 238,120" fill="#0a276e" />
+            <line x1="216" y1="6" x2="216" y2="18" stroke="#e0f2fe" stroke-width="1.4" />
+            <rect x="256" y="52" width="40" height="68" />
+            <path d="M312 120 C318 76, 362 76, 372 120 C382 78, 422 78, 430 120 Z" fill="#08215e" />
+            <rect x="468" y="16" width="46" height="104" rx="3" fill="#0b2a78" />
+            <line x1="491" y1="4" x2="491" y2="16" stroke="#e0f2fe" stroke-width="1.5" />
+            <rect x="528" y="50" width="38" height="70" />
+            <rect x="580" y="38" width="42" height="82" />
+            <circle cx="601" cy="38" r="12" fill="#08205c" />
+            <rect x="638" y="58" width="44" height="62" />
+            <rect x="698" y="46" width="38" height="74" />
+            <rect x="752" y="56" width="46" height="64" />
+            <rect x="814" y="44" width="40" height="76" />
+            <rect x="870" y="54" width="48" height="66" />
+          </g>
+          <g fill="#e0f2fe" opacity="0.7">
+            <rect x="206" y="54" width="3" height="3" rx="0.8" />
+            <rect x="215" y="54" width="3" height="3" rx="0.8" />
+            <rect x="480" y="28" width="3" height="3" rx="0.8" />
+            <rect x="498" y="28" width="3" height="3" rx="0.8" />
+            <rect x="480" y="40" width="3" height="3" rx="0.8" />
+            <rect x="498" y="40" width="3" height="3" rx="0.8" />
+            <rect x="593" y="48" width="3" height="3" rx="0.8" />
+            <rect x="604" y="48" width="3" height="3" rx="0.8" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全站統一的寶藍＋冰藍星光過渡脈動遮罩 -->
+  <div class="light-flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+
+  <script>
+    /* ==================== 1. 時間軸資料（後端 ID: partB） ==================== */
+    const timelineByYear = [
+      {
+        year: "2005",
+        items: [
+          {
+            category: "出道傳說起點",
+            title: "Super Junior 正式出道 — 首張單曲《Twins》",
+            date: "2005 年 11 月 6 日",
+            venue: "韓國首爾",
+            subhead: "【粉絲眼中的起點】",
+            body: "很多 ELF 的青春，是從播到爛掉的《Twins》出道舞台開始的。那個還穿著校服、躲在書枱底下偷看音樂節目的年代，我們根本不會想到，螢幕裡那 12 個男生，會在之後的二十年裡，一次又一次飛來香港。那天電視機前、網吧裡、宿舍的小小螢幕，成了往後所有寶藍海的起點——沒有在現場，卻在同一個時間、為同一個名字一起尖叫。日後每一次應援、每一場在香港的淚水和歡笑，都可以追溯回這個看似平凡，卻改寫無數人青春的 11 月 6 日。",
+            photoUrl: "2005.jpg"
+          }
+        ]
+      },
+      {
+        year: "2008",
+        items: [
+          {
+            category: "小分隊香港初見",
+            title: "《SUPER JUNIOR-M SHOW HONG KONG 2008》",
+            date: "2008 年 12 月 27–28 日",
+            venue: "九龍灣國際展貿中心",
+            subhead: "【第一次「真的」來到香港】",
+            body: "在很多香港ELF 的記憶裡，真正有「他們終於來到我們城市」那種實感的，是這場 SJM 的小型專場。那時候資訊不算發達，大家靠討論區、論壇和 SMS 互通「記得帶應援牌」「誰有多的螢光棒可以借」，第一次在九展門外排長龍，手忙腳亂地貼應援、分發小卡，一邊緊張地練中文和韓文的口號，只怕在成員自我介紹時聽不懂、喊不齊。舞台不算大、燈光也不算華麗，但當他們用生澀的中文跟大家打招呼、說著「第一次來香港，謝謝你們」，那一刻所有香港ELF 都覺得：原來我們不是只存在在電腦螢幕前的數字，而是可以讓他們坐飛機、專程來見的一群人。從那以後，九展在很多人心裡，不只是展覽館，而是「Super Junior 第一次屬於香港的冬天」的代名詞。",
+            photoUrl: "2008.webp"
+          }
+        ]
+      },
+      {
+        year: "2009",
+        items: [
+          {
+            category: "大隊首場港站",
+            title: "《SUPER SHOW 2》亞洲巡迴演唱會香港站",
+            date: "2009 年 9 月 18 日",
+            venue: "亞洲國際博覽館 Arena",
+            subhead: "【大隊初次踏上香港舞台】",
+            body: "第一次在機場、博覽館外看到滿街寶藍色螢光棒，是很多人認真成為 ELF 的瞬間。對香港ELF 來說，這一晚不只是「Super Show 來到香港」，而是香港終於被寫進他們的巡迴地圖裡，我們也有屬於自己的那片寶藍海。從安可不停的「再唱一首」、到成員們用蹩腳的廣東話叫大家「唔好喊」、再到散場後依然捨不得熄掉螢光棒的身影——那種「原來我們真的有自己的 Super Show」的震撼，成為往後每一屆 Super Show 在香港的起點。",
+            photoUrl: "2009.jpg"
+          }
+        ]
+      },
+      {
+        year: "2011",
+        items: [
+          {
+            category: "首登港版跨國音樂節",
+            title: "首屆香港亞洲流行音樂節（HKAMF）",
+            date: "2011 年 3 月 23 日",
+            venue: "香港會議展覽中心",
+            subhead: "【在一堆色彩中找那片寶藍】",
+            body: "這場跨國音樂節把各地歌手都聚在一起，ELF 跟著其他粉絲一起擠在會展外排隊與等待，但只要燈一暗、寶藍光亮起，大家就知道：輪到我們了。那種在多色應援中，努力把寶藍色舉高一點的驕傲，成為香港ELF 特有的回憶。雖然這不是屬於他們一隊的專場，但每當台上提到「Super Junior」或鏡頭掃到寶藍色，香港ELF 都會下意識地把聲量拉到最大，彷彿在對全場宣佈：「他們在這裡，我們也在。」這種在混合舞台中仍然堅守寶藍一角的倔強，從那時候就已經刻在香港ELF 的骨子裡。",
+            photoUrl: "2011.jpeg"
+          }
+        ]
+      },
+      {
+        year: "2012",
+        items: [
+          {
+            category: "香港見證得獎時刻",
+            title: "《2012 Mnet 亞洲音樂大獎》（2012 MAMA）",
+            date: "2012 年 11 月 30 日",
+            venue: "香港會議展覽中心",
+            subhead: "【得獎的一刻，我們就在同一座城市】",
+            body: "那年 MAMA 搬到香港，很多人第一次為了頒獎禮通宵排紅地毯，也有人只能在會展外遠遠聽。當他們拿著《Sexy, Free & Single》相關獎項、說著得獎感言時，香港ELF 突然發現：「我們和舞台上的那句 ‘ELF thank you’ 在同一個天空底下。」即使不在會場內，透過直播或是朋友的即時更新，只要看到他們高舉獎座的畫面，就會有一種「這個光榮我們也參與了」的實感——因為那是發生在我們城市的一場頒獎禮，這份榮耀，是和香港這片寶藍海一起被記錄下來的。",
+            photoUrl: "2012.jpg"
+          }
+        ]
+      },
+      {
+        year: "2022",
+        items: [
+          {
+            category: "疫後重逢寶藍海",
+            title: "《SUPER SHOW 9 : ROAD》香港站",
+            date: "2022 年 11 月 19–20 日",
+            venue: "亞洲國際博覽館 Arena",
+            subhead: "【口罩下的應援，疫情後的重逢】",
+            body: "相隔三年，大家戴著口罩、拿著消毒酒精進場，卻一樣在前奏一下就自動接上應援。有些人哭得連螢幕都看不清，只記得成員說「好久不見」，那一刻整個會場像一起深呼吸：原來我們真的撐過去了，也等到了他們回來。雖然看不清彼此的表情，但每一句大合唱、每一次應援的節奏，都比以前更加用力。對香港ELF 來說，這不只是 Super Show 回歸，而是某種「生活恢復原樣」的象徵——在經歷分離與不確定之後，我們仍然能再次在同一個場館，把寶藍海點亮。",
+            photoUrl: "2022.jpeg"
+          }
+        ]
+      },
+      {
+        year: "2024",
+        items: [
+          {
+            category: "颱風夜逆風相見",
+            title: "《SUPER SHOW SPIN-OFF : Halftime》香港站",
+            date: "2024 年 9 月 6–7 日",
+            venue: "亞洲國際博覽館 Arena",
+            subhead: "【「不想讓你們失望」的颱風夜】",
+            body: "超強颱風「摩羯」逼近，航班一班班取消，天文台的訊號一路往上升，所有人都在說：「這場應該沒辦法辦了吧。」結果他們卻臨時改搭包機先飛到深圳，再換車穿過風雨趕來香港——用最曲折的路線，只為了如期站在香港ELF 面前。明明可以選擇取消或延期，卻因為「不想讓你們失望」而硬是繞路闖關。當消息傳出他們是這樣「折返跑」來見我們時，整個香港ELF 的心都被重重撞了一下：原來他們不只是說說「想你們」，而是會真心為了見我們去對抗天氣、時間和所有不方便。那兩晚的 Super Show，本來可能成為被迫取消的遺憾，最後卻變成一個所有人都忘不掉的奇蹟現場。舞台上他們一再道謝，台下我們用最響亮的應援回應，感覺彼此被一條看不見的線緊緊綁在一起。那一刻，所有香港ELF 心裡都被「震撼」了一次——清楚地知道：我們對彼此的珍惜，是對等的。",
+            photoUrl: "2024.jpg"
+          }
+        ]
+      },
+      {
+        year: "2025",
+        items: [
+          {
+            category: "20 週年韓後首站",
+            title: "《SUPER SHOW 10》20 週年巡演香港站",
+            date: "2025 年 9 月 5–6 日",
+            venue: "亞洲國際博覽館 Arena",
+            subhead: "【二十年後，還被放在「最前面」的那座城市】",
+            body: "出道 20 週年的海外首站選在香港，對香港ELF 來說遠遠不只是「方便安排」那麼簡單。這代表在結束韓國主場後，他們第一個想來分享 20 年喜悅的地方，就是這裡——那種被「優先想到」的感覺，讓人真切地覺得好像在他們心裡，香港一直是一個特別的存在。二十年，對偶像來說是一段幾乎不可能的時間。成員們從少年走到快要 40 歲，身上多了傷、休息時間變少，卻仍然堅持用最投入的狀態站在台上。看著他們一邊開玩笑說「年紀大了跳不動」，一邊又毫不留力地完成每一段舞、跑到場館最後面和香港ELF 揮手，那種「明明可以放慢，卻還是拼命往前衝」的樣子，讓人又心疼又感動。在這樣的 20 週年夜晚，能成為「韓國後的第一站」，對香港ELF 而言，是被正式確認「我們真的很特別」的一刻——我們不只是在見證他們的 20 年，也是在一起承接他們接下來的人生階段。",
+            photoUrl: "2025.jpg"
+          }
+        ]
+      },
+      {
+        year: "2026",
+        items: [
+          {
+            category: "厲旭香港首個人專場",
+            title: "《2026 RYEOWOOK'S AGIT CONCERT : DIVE TO BLUE》",
+            date: "2026 年 9 月 20 日",
+            venue: "旺角麥花臣場館",
+            subhead: "【把小劇場搬進香港的寶藍房間】",
+            body: "麥花臣不像大場館那麼華麗，卻很像利特口中「小小的藍色房間」。這是厲旭第一次帶個人演唱會來香港，也是他十週年巡演的最後一站，香港ELF 聽他唱完那些只屬於深夜播放清單的歌，感覺像被邀請進他的私人宇宙。舞台上是他溫柔細膩的聲音，舞台下是安靜卻堅定的寶藍海。那一晚不只是厲旭個人的里程碑，也是香港ELF 在這座城市裡，替他親手蓋起的一顆小行星——名字叫「DIVE TO BLUE」，但對很多人來說，其實是「DIVE TO RYEOWOOK」。",
+            photoUrl: "2026 (1).jpg"
+          },
+          {
+            category: "東海個人巡演最終章",
+            title: "《2026 DONGHAE 1ST SOLO ENCORE CONCERT [ALIVE] in HONGKONG》",
+            date: "2026 年 10 月 24 日",
+            venue: "亞洲國際博覽館 2 號展館 AsiaWorld–Summit",
+            subhead: "【在〈約定〉裡一起完成的結局】",
+            body: "把個人巡演最後一站留給香港，本來就已經很像一封寫給香港ELF 的親筆信。而對真正經歷過《ALIVE》香港場的粉絲來說，這場「Encore」還有更深一層意義——上一次《ALIVE》第二晚，他因為嚴重不適和受傷，在舞台上痛到幾乎站不起來，甚至一度躺在舞台上休息，沒辦法完整地把整場表演走完。當時他一面向台下道歉，一面努力撐著繼續唱，那種心裡的遺憾和自責，香港ELF 一直記得。所以這次他選擇再回來，同時作為整個個人巡演的最後一站，更像是一個親自做出的承諾：「我要好好地、完整地站在你們面前，補償上次沒能做到的一切。」當他唱到親自作詞作曲的〈約定〉時，全場自動接手大合唱，他安靜地摘下耳機，自己一句也不唱，只把麥克風高高舉向寶藍海，想把香港ELF 的歌聲全部收進這個場館、收進自己心裡。看著台下為了他唱完整首〈約定〉的香港ELF，他終於忍不住在燈光下紅了眼眶，眼淚一直掉下來，場內有粉絲一邊哭、一邊用盡全力對著舞台喊「울지 마！」——因為太心疼那個曾經帶著傷躺在舞台、還拼命對大家說「對不起」的東海。那一刻，所有人都很清楚：這場安可並不只是演唱會的 ending，而是他和香港ELF 之間親口兌現的一個「永遠在這裡」的約定——這個結局，是由他寫下歌、我們合唱完成的。",
+            photoUrl: "2026 (2).jpg"
+          }
+        ]
+      }
+    ];
+
+    const diamondNodeSVG = `
+      <svg viewBox="0 0 60 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="15,6 45,6 55,22 30,46 5,22" fill="#0d2c7a" stroke="#e0f2fe" stroke-width="3.6" stroke-linejoin="round" />
+        <path d="M38 14 H19 L14 23 H35 L27 32 H17" stroke="#ffffff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M43 14 L50 23 L30 41 L22 33" stroke="#7dd3fc" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `;
+
+    const timelineContainer = document.getElementById('timelineContainer');
+    let globalItemIndex = 0;
+    const rowPairs = [];
+
+    function syncRowHeights() {
+      const isMobileStack = window.innerWidth <= 960;
+      rowPairs.forEach(({ card, photoBox }) => {
+        if (!card || !photoBox) return;
+        if (isMobileStack) {
+          photoBox.style.height = '240px';
+          return;
+        }
+        const cardHeight = Math.round(card.getBoundingClientRect().height);
+        if (cardHeight > 0) {
+          photoBox.style.height = `${cardHeight}px`;
+        }
+      });
+    }
+
+    const cardResizeObserver = new ResizeObserver(() => {
+      syncRowHeights();
+    });
+
+    timelineByYear.forEach((group) => {
+      const yearSection = document.createElement('div');
+      yearSection.className = 'year-group';
+
+      const firstMilestoneIsLeft = globalItemIndex % 2 === 0;
+      const yearHeaderRow = document.createElement('div');
+      yearHeaderRow.className = 'year-header-row';
+      if (firstMilestoneIsLeft) {
+        yearHeaderRow.innerHTML = `
+          <div class="year-side-slot near-timeline-left"><span class="year-title-glow">${group.year}</span></div>
+          <div class="timeline-diamond-node" style="visibility:hidden;" aria-hidden="true">${diamondNodeSVG}</div>
+          <div class="year-side-slot near-timeline-right"></div>
+        `;
+      } else {
+        yearHeaderRow.innerHTML = `
+          <div class="year-side-slot near-timeline-left"></div>
+          <div class="timeline-diamond-node" style="visibility:hidden;" aria-hidden="true">${diamondNodeSVG}</div>
+          <div class="year-side-slot near-timeline-right"><span class="year-title-glow">${group.year}</span></div>
+        `;
+      }
+      yearSection.appendChild(yearHeaderRow);
+
+      group.items.forEach((item) => {
+        const isLeftMilestone = globalItemIndex % 2 === 0;
+        globalItemIndex++;
+
+        const row = document.createElement('div');
+        row.className = 'timeline-row';
+
+        const cardHtml = `
+          <div class="timeline-card">
+            <div>
+              <div class="timeline-meta">
+                <span class="timeline-date">${item.date}</span>
+                <span class="timeline-tag">${item.category}</span>
+              </div>
+              <h3 class="timeline-event-title">${item.title}</h3>
+              <div class="timeline-venue">📍 ${item.venue}</div>
+            </div>
+            <div class="timeline-subhead">${item.subhead}</div>
+            <p class="timeline-desc">${item.body}</p>
+          </div>
+        `;
+
+        const photoHtml = `
+          <div class="photo-frameless-box">
+            <img
+              src="${item.photoUrl}"
+              alt="${group.year} 紀實影像"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="photo-missing-fallback">${item.photoUrl}</div>
+          </div>
+        `;
+
+        if (isLeftMilestone) {
+          row.innerHTML = `
+            <div class="timeline-side">${cardHtml}</div>
+            <div class="timeline-diamond-node" aria-hidden="true">${diamondNodeSVG}</div>
+            <div class="timeline-side">${photoHtml}</div>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="timeline-side">${photoHtml}</div>
+            <div class="timeline-diamond-node" aria-hidden="true">${diamondNodeSVG}</div>
+            <div class="timeline-side">${cardHtml}</div>
+          `;
+        }
+
+        const cardEl = row.querySelector('.timeline-card');
+        const photoBoxEl = row.querySelector('.photo-frameless-box');
+        rowPairs.push({ card: cardEl, photoBox: photoBoxEl });
+        if (cardEl) cardResizeObserver.observe(cardEl);
+
+        yearSection.appendChild(row);
+      });
+
+      timelineContainer.appendChild(yearSection);
+    });
+
+    // ==================== 【彈幕與詳情互動補充一】開始 ====================
+    // 請在此區塊替換或插入你提供的「彈幕與詳情互動」JavaScript
+    /* ==================== 2. Part C+ 粉絲文本庫與標籤情感分析（後端 ID: partCPlus） ==================== */
+    // 資料來源：粉絲語錄彙整表（87 則）
+    // 欄位對應：Full_Text / Highlight_Quote1 / Highlight_Quote2 / Meaning_Tag（以 ";" 分隔）/ Super Junior_Related（"Y" / "N"）
+    const rawFandomEntries = [
+      {
+        id: "post-1",
+        Full_Text: "250824 SEOUL🇰🇷 \n250905 HONG KONG🇭🇰 \n原來係睇左 SUPERSHOW 第197+198場💙 \n人生第二次飛到你地生活嘅地方睇 show🥹 由上年開始已經 plan 定咗今年其中一個旅行 一定係要去首爾睇 20 週年嘅 SS10!😭 一路擔心會撞其他嘅安排 最後順利買到飛 當初計劃睇兩場轉場 最後得返最重要嘅一場都唔緊要💙入到場係最重要 飛韓國前 一直都知道自己未有香港場嘅飛😭 一路都覺得唔緊要啦 睇咗 8.24 有問題！唔緊要！留返台北大巨蛋都得！一路以為自己唔緊要 但係當我見到佢哋好開心好期待咁樣飛嚟香港 好唔忿氣 好想入場 唔明白點解今次香港場所以買唔到飛嘅😞 仲要前一日俾人哋撚 又話開視線受阻位 點知打出 description 嘅嘢都可以收返🤡 黐線 當晚掃到飛入場之後 真係忍到忍唔住 終於冇錯過每次但佢哋嚟香港見面嘅機會 自問自己唔係一個全勤嘅人 亦都做唔到場場跟住佢哋飛 但係至少喺香港 就唔可以錯過！🥹 好啦 收拾心情 好好嗌應援！好好享受呢 3 個幾鐘💙 \n多謝你哋揀咗香港成為海外首場 你哋一直都係令我感到自豪嘅哥哥們💙",
+        Highlight_Quote1: "你哋一直都係令我感到自豪嘅哥哥們💙",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-2",
+        Full_Text: "所有追星女都不是只活在有偶像的幻影裡 但當生活遇到瓶頸的時候 最先想到的 還是那些觸不可及的美麗泡泡 他說過的話、做過的事、甚至只是淺淺卻迷人的微笑 像點滴 像維他命 支撐著那淡薄的意志力 殊不知 其實讓妳撐下去的 是你自己喔",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Healing_Comfort; Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-3",
+        Full_Text: "我不算是一個很認真追星的人，但我能夠理解追星帶來的意義。\n \n有時候，當一個人對生活失去了動力、沒有目標，或是正處於失落的時期，可能會開始將注意力轉移到喜歡的偶像身上，從中尋找支撐自己的力量。我們會在偶像身上，看見自己欣賞、喜歡的特質。 而追星的過程，也可能是追求那一小部分的自己，那個自己喜歡、嚮往，卻還沒有完全成為的樣子。或許，我們正在透過這份喜歡，填補心裡某些缺少的部分，例如自我價值感、安全感，或是對生活的期待。 追星帶來的快樂，不只是因為看見了喜歡的人，更是過程中的每一次收穫。 那些快樂、幸福、難過與挫折，甚至是一路走來的自我成長與心理療癒，都是一點一滴的拼湊，讓我們重新感受到自己正在生活、正在經歷，也正在成長。 有些事物的存在，本身就是一種療癒。 我想，每個人都是被錯待的個體。 我們透過不同的管道，追求能夠讓自己的人生更加完整的人事物...",
+        Highlight_Quote1: "追星帶來的快樂，不只是因為看見了喜歡的人，更是過程中的每一次收穫。",
+        Highlight_Quote2: "有些事物的存在，本身就是一種療癒。",
+        Meaning_Tag: "Healing_Comfort; Strength_Support; Growth_Inspiration; Hope; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-4",
+        Full_Text: "ALIVE tour 正式完結😭😭 本身係首爾 encore 場完既時候已經想記錄一下 仲記得完左韓場幾日行行吓弘大既時候 突然彈咗個 post 出嚟話 DH encore concert in Hong Kong🤯 心諗呀海真係大癲 現生老公都表示：？？？又有 多謝你願意再番黎香港🇭🇰 填補我地既小小傷口💔 (知道戈日好多 loc 喊左半場 喊住走 包括我🥲) 多謝 ALIVE 依覆專輯 多謝 ALIVE 依個 tour 現生依一兩年確實發生左好唔開心既事⋯ 但你教我哋 正正就係因為咁 有開心有唔開心 我哋先係 ALIVE💙 設計應援嘅時候加咗兩句歌詞 'Have a good day' 係我想對大家講既祝福 'I feel ALIVE because of you' 係我想對呀海講的 多謝你陪咗我哋半年 係你身上真係感受到咩係生命力💖 對自身既管理 對事業既追求 對粉絲既愛和感激 係舞台上既專業和熱誠 你邊度跌倒係邊度起翻身既 Aiden 完全係教科書級別 i m really proud of you Aiden!🥺 好唔捨得 ALIVE 呢個 tour🥹 因為呢個係你 21 年黎第一次 solo",
+        Highlight_Quote1: "係你身上真係感受到咩係生命力💖",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Happiness; Growth_Inspiration; Connection_Bonding",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-5",
+        Full_Text: "終於看到一個完整記錄 ALIVE 最後一場謝幕的影片 趕緊分享到自己的版面留存 真的很喜歡謝幕的場景 海海在最後時總會奔向舞台各處 向四面八方的觀眾及樂團老師鞠躬道謝 就像是帶著他長大的特哥一樣 是個永遠懷抱著真誠及感恩的乖小虎 看到這一幕總是感到心裡很溫暖🥺 可以好好地感受到他想傳達給我們的感謝和愛 而這次再加上 Goodbye, Alive的板板跟他親吻板子的一幕 是最特別也是最後一次的 Alive謝幕道別 就像你最後所說的話 也是我想對你說的話： 謝謝你 我愛你 在下次見面前我會好好等待及期待著 因為我知道你就在路的盡頭等著 也在努力準備朝著我們走過來 等到那一刻到來時 我會毫不猶豫奔往前去見你的路上",
+        Highlight_Quote1: "就像你最後所說的話 也是我想對你說的話： 謝謝你 我愛你",
+        Highlight_Quote2: "在下次見面前我會好好等待及期待著 因為我知道你就在路的盡頭等著 也在努力準備朝著我們走過來 等到那一刻到來時 我會毫不猶豫奔往前去見你的路上",
+        Meaning_Tag: "Love_Affection; Happiness; Hope; Connection_Bonding",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-6",
+        Full_Text: "個人 Alive演唱會（🇭🇰場） 이제 날 다시 한번만 볼 수 있다면 現在只要能再次見到你 다시 그 손 놓지 않을 텐데 我再也不會放開你的手 -Alive not good bye，only for now. 在《ALIVE》這座故事裡，沒有真正的道別（Good bye），因為這只是暫時的離別（only for now），我們總會期待在未來再次相遇。",
+        Highlight_Quote1: "我們總會期待在未來再次相遇。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Connection_Bonding; Hope",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-7",
+        Full_Text: "從首爾到澳門，再回到首爾與香港。 7 個巡演站次，2 次的安可，7 座城市，24 場演唱會。 東海的 ALIVE，終於走到了最後。 其實在看 ALIVE 之前，我從來沒想過，自己會在看完一場演唱會後，真正喜歡上一個人。 是 ALIVE，讓我開始喜歡上你。 也是因為 ALIVE，才有了後來的相遇，才讓我遇見那些珍貴的人，留下了好多捨不得忘記的回憶。 原來一場演唱會帶來的，不只是幾個小時的感動，還有往後很長一段日子裡，值得反覆回味的故事。 從最初的相遇，到最後一場的落幕，這段旅程終還是迎來了終點。 我們也要暫時分開了。 東海啊，謝謝你帶來了 ALIVE，謝謝你讓我有機會喜歡上你，也謝謝這段旅程，讓我遇見了那些因為你而相遇的人。 這次就先好好說再見吧。 下次見到你，就是 D&E 的 15 週年了。 那麼，我們約定好了喔。 等到再次相遇的那一天，我也會帶著這段旅程留下的回憶，再一次奔向你。 ALIVE 結束了，但因為 ALIVE 而開始的故事，還會繼續。 謝謝你，李東海。 這一次先說再見，我們下次見。💙",
+        Highlight_Quote1: "等到再次相遇的那一天，我也會帶著這段旅程留下的回憶，再一次奔向你。",
+        Highlight_Quote2: "ALIVE 結束了，但因為 ALIVE 而開始的故事，還會繼續。謝謝你，李東海。",
+        Meaning_Tag: "Love_Affection; Connection_Bonding; Happiness; Hope",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-8",
+        Full_Text: "是 ALIVE 篇章後的特別序章 過了一個多月看著我走過的 ALIVE 心里悸動感還是很深 沒想到我真的能從你在的韓國一路和你跑著 即使沒有辦法全勤，我也做到我心裡想完成的 能去能衝的，有票我就跑 99 步去見你  一點一點的為你應援著 看著光一次次的為你打亮 我想這也是屬於你出道 21 年來很美的里程碑 我們和你一起完成著 這就是最美的瞬間了🥺🥺🥺 最後你也用盡全力的完成 弦樂一出來是那首 One More Chance 時 我真的被你撼動著，你穿著最簡單服裝再次走出來 是這場 ALIVE 安可我最難忘的瞬間 也特別不想這瞬間就這樣結束了 但我很開心我為了你的這段屬於你的發光日子裡而 拼命、瘋狂，因為啊時間不斷在走著，我也不知道這樣的應援、瘋狂喜歡會不會有停止的時間，所以我把每次追著你、看著你的時間都當最後一次那樣 拼命，有點傻但我從不後悔 因為是你從我大學帶給我很多力量、在我感受到黑暗快走不出來的時候，想著你讓自己再往前一點 即使到此刻我沒有成為多麼厲害的人，但我變得比想像中的更勇敢眼神裡的光好像慢慢的越來越亮了，這些都是因為有你，我才能做到也再次擁有的，在我心裡你是真的很棒",
+        Highlight_Quote1: "我們和你一起完成著 這就是最美的瞬間了",
+        Highlight_Quote2: "這些都是因為有你，我才能做到也再次擁有的，在我心裡你是真的很棒",
+        Meaning_Tag: "Strength_Support; Love_Affection; Hope; Connection_Bonding; Healing_Comfort; Growth_Inspiration",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-9",
+        Full_Text: "充滿愛的擁抱著我們的心、一直說著要為我們幸福 負責的可愛率性，這些都會一直放在我的心裡，讓我能很驕傲的去告訴我喜歡的就是這麼真誠充滿自由靈魂又特別真誠的大哥哥 那當初擔心沒有辦法完成，總是鬱悶不安的你 現在也好好的完成這屬於你的 ALIVE 專輯也是送給我們最美的禮物🥺🥺🥺 還完成了這麼多場的巡演，即使也遇到了很多的挫敗無力，但你再次站起來了啊，你再次回到受傷的地方 和大家一起重拾著悲傷的碎片，用更美的舞台拼起 最美的回憶瞬間，告訴著大家，我們都不用再害怕 不安了 因為你已帶著更好狀態的你回來了 我也相信你能完成的很好 而且你會玩的很開心，也會感受到和台下的蛋白花朵們感到很靠近的瞬間的 這特別瞬間這 ALIVE 後的特別篇章香港場 我們豆海開心的享受吧 這次我們即使流淚也要是幸福的哦 D oppa 啊今天晚上的香港安可加油哦 帥氣的完成吧😁😁😁 我雖然沒有辦法走進 但這些文字就是我想送給你的 ALIVE 篇章最後的禮物，喜歡嗎？💙🐯 我啊很愛很愛你哦💙🐯🌸 會在心裡為你應援直到完成的💙 腰和膝蓋好好保護好哦 盡情的享受吧 我們都好喜歡好珍惜的 D oppa💙🐯 20261024🐯 ALIVE 香港安可場",
+        Highlight_Quote1: "這次我們即使流淚也要是幸福的哦",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Happiness; Healing_Comfort; Connection_Bonding",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-10",
+        Full_Text: "追星的意義是什麼 是每一個因為擔心而流下淚水的夜晚 是不管幾次看到你的樣子都會心動的感覺 在每次因心情不好而崩潰的時候 是你救了我 在我很討厭自己的時候 是你的出現 讓我有一個完整的自己 你是我少女時代裡最美好的一段回憶 我可以為了你付出一切 哪怕你不知道 我可以為了你放棄很多 哪怕你不曉得 我可以為了你去學習一項新技能或語言 追星就像談戀愛 但我們不會審求回應 我可以一直等你 我會一直喜歡你 直到你不再是偶像的那一天 有人覺得喜歡一個偶像是一件很平凡的事 但究竟雙方付出了多少 就只有我們知道而已 在追星前我會覺得為自己喜歡的偶像哭是一件很奇怪的事 當我也變成那個\"奇怪的人後\"發現 愛是一顆一顆真心拼出來的 \n人生著追求的幸福和快樂 在追星後感受到了更多 謝謝你的出現 謝謝你救了我一遍又一遍 謝謝你成為了你自己",
+        Highlight_Quote1: "我可以為了你付出一切 哪怕你不知道",
+        Highlight_Quote2: "謝謝你的出現 謝謝你救了我一遍又一遍 謝謝你成為了你自己",
+        Meaning_Tag: "Strength_Support; Salvation_Reason_to_Live; Love_Affection; Growth_Inspiration; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-11",
+        Full_Text: "追星時，當然會有多種不一樣的感受，變化萬千、難以名狀。 但不管我追的人是誰，從學生時代到現在輕熟齡的階段，真的，面對每一個我的摯愛、我的本命、我的靈魂的另一半，我發現在這些錯綜複雜的感受中，有其中一種感受是永遠不會改變的。 那就是每當我努力去與你碰上一面、看見你的那一瞬間，我內心會浮現：「這世上所有的困難我都可以克服，屬於我生命裡所有的冤枉我都可以原諒，我本來以為不可能的事情全都有機會變成可能。 因此，我似乎又可以再多活一些時日了。因此，我似乎又願意不那麼討厭自己。」",
+        Highlight_Quote1: "這世上所有的困難我都可以克服，屬於我生命裡所有的冤枉我都可以原諒",
+        Highlight_Quote2: "因此，我似乎又可以再多活一些時日了。因此，我似乎又願意不那麼討厭自己。",
+        Meaning_Tag: "Strength_Support; Love_Affection; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-12",
+        Full_Text: "為什麼可以為了偶像為了一場演唱會出國？ 那你一定不知道 當我的生活過得稀巴爛的時候 當工作壓力讓我很無助的時候 是偶像帶我走出黑暗的 偶像不是什麼神明也不是什麼救世主 但她們就是可以在我們最需要的時候給予救贖 這也是不追星的人永遠無法理解的。",
+        Highlight_Quote1: "偶像不是什麼神明也不是什麼救世主 但他們就是可以在我們最需要的時候給予救贖",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Healing_Comfort; Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-13",
+        Full_Text: "「其實我一直覺得，追星人的演唱會很神聖。 像兩條原本不會相交的的線，因為命運而短暫重疊。 在煙花綻放的那一刻相遇，卻又在人潮散去時，各自走向不同的遠方。」",
+        Highlight_Quote1: "其實我一直覺得，追星人的演唱會很神聖。像兩條原本不會相交的的線，因為命運而短暫重疊。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-14",
+        Full_Text: "在脆上看到了追星的意義 我想說～在我覺得人生很累、很吵、很懶、很亂的時候 我認識了super junior 是因為他們讓我再次看到世界的美好、人性的純真與善良🫶 是他們再次照亮了我的世界💡 因為他們我覺得可以再繼續撐下去 因為他們我覺得人生沒有那麼苦悶 謝謝super junior💙💙💙💙💙 謝謝我最愛的李東海🐯、李赫宰🐰，看著你們的互動，讓我相信這世界上還有那麼美好的愛情存在🫶 是你們讓我看到世界的真善美😍 謝謝利特🦆、金希澈🌿 讓我知道無論再怎麼絕望也要努力堅持撐下去，是你們給了我撐下去的生命力 謝謝藝聲☁️、厲旭🦌、圭賢🐶 你們的美聲治癒了我疲憊的心靈🎵，你們靈魂般的美聲洗淨了我心裡一切的煩躁與苦悶 謝謝始源🐕和神童🐼，你們的活力與幽默總是讓我在苦悶的時候能夠再次開心的笑出來，你們讓我感受到笑也是有魔法的😁 我真的好愛好愛 Suju，你們是我的驕傲🫶🫶🫶🫶🫶",
+        Highlight_Quote1: "是因為他們讓我再次看到世界的美好、人性的純真與善良",
+        Highlight_Quote2: "是他們再次照亮了我的世界💡 因為他們我覺得可以再繼續撐下去",
+        Meaning_Tag: "Strength_Support; Love_Affection; Hope; Salvation_Reason_to_Live; Happiness; Healing_Comfort",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-15",
+        Full_Text: "心中百感交集可能寫得亂七八糟，但還是要記錄一下 17/20，這是我跟著 SJ 的時間，出道 20 年，我跟了 17 年:) 真的是讓我無怨無悔的付出，追星時本就知我們是不同世界的人，小粉絲只能默默地抬頭仰望他們 從來沒有想過，明星與粉絲之間可以有如此強烈的羈絆 感謝 Super Junior 你們帶給我不同的人生意義，在我感到低潮時，你們發自內心的感謝和鼓勵讓我有了站起來的勇氣 你們讓我認識了很多很棒的人，在追星之外我們也成為了很好的朋友 太多太多的感謝 / 說說這場 已經不記得這是第幾場的super show了😂 但每次看完總能感到又能再繼續愛 10 年 不光是台灣ELF、聯應團隊很給力很優秀，整場表演更能感受到哥哥們對ELF的愛 每次進場看到座位上的功課都會笑出來，真的有粉絲這麼忙嗎(喜歡的意思) 需要彩排的演唱會粉絲應該沒多少人吧 wwww 好喜歡這樣的我們，互動性極強，每每都能突破，真的有夠佩服 /",
+        Highlight_Quote1: "從來沒有想過，明星與粉絲之間可以有如此強烈的羈絆",
+        Highlight_Quote2: "在我感到低潮時，你們發自內心的感謝和鼓勵讓我有了站起來的勇氣",
+        Meaning_Tag: "Love_Affection; Connection_Bonding; Hope; Strength_Support",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-16",
+        Full_Text: "SS10 開場的今天，很慶幸自己在青春時期很瘋狂過，在KPOP鼎盛時期愛上了一群叫 SUPER JUNIOR 的男人。在偶像團體氾濫的時代，中彩票般地飯上這個團體。 青澀懵懂的青春時期，多得是時間追各種物料，翻譯字幕不給力，二話不說去學韓語讓自己能聽懂看懂。 即便年少時財力有限，無法兌現看現場看真人的願望，但無枉年輕的自己，用青春的熱情認真生活打開認知。 20週年韓場演唱會去不了現場，其實心境很坦然。清楚知道自己追星的意義，在於從喜歡的他們身上得到力量。所以，走入電影院的那股澎湃心情，絲毫不受地埋因素影響。然而，電影院的抓拍意料之外地嚴格，也托福解鎖了第一場無手機錄製，全沉浸式地享受演唱會。 飯上他們十幾年來看了三場現場，今天這場是第一次看首場。完全不知道舞台編排、歌單、服裝造型等，每一次切歌都懸念感爆棚，開好開滿 3.5小時的歌單盲盒。 舞台上的他們，二十年如一日地為著舞台燃燒生命，開著有史以來最熾、強度最高的演唱會。觀眾席上的我，十幾年如一日地為著舞台上的他們尖叫，重回年少輕狂的迷妹熱情。",
+        Highlight_Quote1: "清楚知道自己追星的意義，在於從喜歡的他們身上得到力量。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Strength_Support",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-17",
+        Full_Text: "算是Super Junior的老粉了（17年？），與其說「追」星，我覺得Super Junior更像是我成長路上的陪伴。 尤其聽著他們近期的直播或是談話內容，時常會出現很打中我心的人生哲學與處世之道。 或許是因為大家都一起走過了歲月，他們的話語裡多了成熟、從容，也提醒著我，成長並不是拋下熱情，而是在不同階段找到新的理解與表現方式。 這次Super Show10，我一直猶豫要不要詢問一家擁有極快網速的廠商讓我可以在搶票時間前往，但怕打擾又不是很熱誠，就一直拖著不敢私訊。 直到上禮拜，利特在直播中提到的安可事件，就給地得到啟發，我也要勇敢大聲的說出需求並爭取！ 不內耗了，果決勇敢的發送訊息詢問廠商。 於是今天呢，就跟朋友帶著興奮與緊張的心前往廠商的辦公室，然後連上極快的網速。 時間一到，馬上點，接著看著我筆電畫面的圈圈不斷地轉⋯ 然後 已無位置⋯ 而同時， 對面的朋友呼喊，「我買到了！」 雖然不確定是不是網速的原因，但真的很感謝很感謝這次買到票，也很感謝Super Junior一路上帶給我的影響，也算一種善的循環？！😂 最後持續集氣祝欸噗們明後天上岸！",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-18",
+        Full_Text: "追星的意義，不只是仰望 時代在變，追星的方式也被時間溫柔地改寫。以前粉絲與偶像之間是一種「仰望」的關係，如今更像朋友——能彼此回話、彼此打氣，情感得以雙向抵達。 說到台灣，利特的語氣忽然變得很溫柔：「只要聽到『台灣』兩個字就會起雞皮疙瘩，說再多感謝都不夠。」 SUPER JUNIOR 在台灣創下過不少冠軍紀錄，每次活動都受到熱烈喜愛。今年下半年，讓他印象深刻的，有幾件事：和始源、神童一起受邀到台北大巨蛋替中華職棒富邦悍將開球；台灣演唱會從一場加唱到三場，最終三場全數完售；他主持的客家台節目《廚師的追降：客家廚房》更拿下金鐘獎「最具人氣綜藝節目獎」。 「據說是台灣 E.L.F.動員投票的，他們親自上街、甚至請富邦悍將球迷一起幫忙。聽到這些細節，真的覺得自己很幸福。」 台灣的粉絲常對他說：「歐巴別擔心，想做什麼就去做吧，我們會幫你。」那份支持不單單是數字上的力量，更是一種被信任、被理解的溫度。",
+        Highlight_Quote1: "追星的意義，不只是仰望",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-19",
+        Full_Text: "開始喜歡 SUPER JUNIOR 以前， 有一段時間很不快樂，常常有負面的想法，覺得人生沒什麼意義，也沒有動力。 開始喜歡 SUPER JUNIOR 以後， 每天只要看著他們的影片就很快樂， 每天倒數演唱會的日子、收周邊的日子， 一天一天飛快地過去，每天都感到很幸福， 我才知道這就是追星的力量， 我追的星星們耀眼非常， 並且帶我前往好的方向。",
+        Highlight_Quote1: "追星的意義，不只是仰望",
+        Highlight_Quote2: "我追的星星們耀眼非常， 並且帶我前往好的方向。",
+        Meaning_Tag: "Happiness; Strength_Support; Hope; Growth_Inspiration",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-20",
+        Full_Text: "老少女很晚才開始追星，以前不懂為什麼要為一群沒辦法實際相處的人們這麼瘋狂 直到我遇見Super Junior💙💙💙💙💙💙 喜歡他們其實是一群瘋子的偶像團體，每次在台上都七嘴八舌的好吵，一絲沒有偶像的帥哥💙💙 喜歡他們紅了20年，狀態依然保持的很好、依然非常努力敬業、真誠的對待歌迷💙💙 喜歡他們認真面對團員間的感情，經歷過很多波折不管是生死關頭、家庭個人低潮、當兵、公司市場不穩定的情況，也不管吵鬧多少回，都堅定的要把 Super Junior 招牌留下來💙💙 以前聽過很多場演唱會，最喜歡的阿妹、陳奕迅、蘇打綠、Maroon 5等等等，只有Super Junior 演唱會後勁這麼大，到現在一個月了還沒走出大巨蛋🤣，根本臨老入花叢🌺而且還非常甘之如飴的快樂 最關鍵的就是，跟台灣歌迷雙向奔赴的情感，特別用中文唱了一首「至少還有妳」、在台上油膩的稱老婆💋、加上應援標語和無人機的橋段，把幾位鋼鐵直男都感動到眼淚不止，真的是太猛！！結束台灣的演唱會後，完全可以感受到SuJu的每一位成員被治癒的心情，真誠的愛與付出是多麼珍貴的禮物💝 能夠在2025年末獲得這麼好的能量補給，真的太幸福了😌",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-21",
+        Full_Text: "「原來追星的意義從來不是得到什麼。而是因為愛你，所以心甘情願奔赴千萬里。一切的一切，只因我愛你。」",
+        Highlight_Quote1: "一切的一切，只因我愛你。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-22",
+        Full_Text: "永遠不要嘲笑看到偶像會泛淚的追星人 你不知道這些偶像可能曾經陪她度過很多困難的時候。",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-23",
+        Full_Text: "追星教會我們的事- 原來喜歡一個人， 真的能撐過很多難過的時候。 那些為他們笑、為他們努力的日子， 最後都變成了更堅定的自己。 這份喜歡不會重來， 那就好好愛過，繼續往前走！",
+        Highlight_Quote1: "原來喜歡一個人， 真的能撐過很多難過的時候。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Growth_Inspiration; Love_Affection; Hope",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-24",
+        Full_Text: "願所有追星人✨ 在追星的路上，同時成為更好的自己 這樣的熱愛就這麼一次，放心去闖大膽去愛 不要讓自己留下任何一絲遺憾！",
+        Highlight_Quote1: "不要讓自己留下任何一絲遺憾！",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration; Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-25",
+        Full_Text: "那疊過期的票根收進舊錢盒子時輕得像片葉子 當時的笑聲像春日曬過的棉被留著乾燥的暖氣 我們曾在某個人的光影裡修剪自己過長的影子 現在走在路上的步伐帶有一種安穩的節奏 這種喜歡並不是要誰回頭 是在那樣的凝望裡把自己磨成了溫潤的樣子",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration; Memories_Nostalgia",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-26",
+        Full_Text: "記得昨晚睡前刷到一篇問追星的意義還是真正感受到被追星拯救的瞬間（有點忘記了） 在真實生活裡有我害怕的有我想逃避的，所以我追星，渴望能像我們仰望的星星們一樣勇敢，成為星星的人無非都是萬中選一，這些歷程就是鼓勵我能再勇敢一點的證據。追星對我來說也是彌補某些缺失，對於愛的缺失，在我一塌糊塗的時候，他無畏黑暗來到我的世界裡，把我帶走。 在這個世界能偶爾躲進烏托邦裡喘息，放下身上背負的標籤戴上耳機就能被遙遠的他們輕撫，好像閉上眼睛就能看見少年們在舞台的剪影，足夠了，就是這樣一次又一次的因為他們而覺得自己值得活著，值得對明天有所期待。",
+        Highlight_Quote1: "就是這樣一次又一次的因為他們而覺得自己值得活著，值得對明天有所期待。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live; Hope; Strength_Support; Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-27",
+        Full_Text: "說的真好 我也時常懷疑自己追星的意義所在 但總是他們一次次將我從萬丈深淵中拉出 用他們的歌聲溫暖我們冰冷的內心 即使這輩子都很難見到 我也會用盡一切努力去見你們 不可否認的是追星已經成為我生活很重要的一部分 雖然會花很多錢 但是因為是他們所以我願意 很多人都覺得為什麼要喜歡一個素未謀面的人 也不了解他背後是個什麼性格的人 但至少在螢幕和人前 他們總是用他們的善意回應我們 努力做好他們力所能及的一切 這就夠了 偶像也是人 不應該受到有心人士詆毀、傷害 你自己都不喜歡別人傷害你了 為什麼你要去傷害一個跟你無冤無仇 又無任何瓜葛的人呢 他們做錯什麼了嗎 如果今天他們真的有做錯的地方你指點批評那沒什麼 但他什麼都沒做 還要這樣被你們傷害 真的……自己想吧 而且根本沒有意義 反而還會讓人覺得你沒有任何素養存在 😔",
+        Highlight_Quote1: "不可否認的是追星已經成為我生活很重要的一部分",
+        Highlight_Quote2: "總是他們一次次將我從萬丈深淵中拉出",
+        Meaning_Tag: "Salvation_Reason_to_Live; Hope; Strength_Support; Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-28",
+        Full_Text: "也許每個追星人都想跟自己說一句：「謝謝你的存在。」",
+        Highlight_Quote1: "謝謝你的存在",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-29",
+        Full_Text: "記錄你說過的美好句子—— \"당신의 존재 자체가 선물이며, 당신과 관련된 모든 것들도 모두 선물.\" 「因為你的存在本身就是一份禮物，所以所有跟你有關的一切，也都成了我的禮物。」",
+        Highlight_Quote1: "因為你的存在本身就是一份禮物，所以所有跟你有關的一切，也都成了我的禮物。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-30",
+        Full_Text: "追星人聽到真的會哭的一句話 \"當你更愛自己的那一刻 他/她的任務就完成了\"",
+        Highlight_Quote1: "當你更愛自己的那一刻 他/她的任務就完成了",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-31",
+        Full_Text: "\"這輩子跑很遠去見一個人\" \"是因為他曾經在你生命裡留下過痕跡\" \"你希望回報他 你希望讓他知道\" \"你曾經帶給我力量 或是安慰過我\" \"很多人去演唱會尖叫 不是因為在現場唱的比CD好\" \"而是去尖叫 說我愛你 謝謝你帶給我能量\" -by 蔡康永\n追星人才懂",
+        Highlight_Quote1: "謝謝你帶給我能量",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-32",
+        Full_Text: "他依然在拯救我的靈魂",
+        Highlight_Quote1: "他依然在拯救我的靈魂",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-33",
+        Full_Text: "我以前也不太明白追星到底有什麼意義。 明明他們不認識我，我也不可能真正參與他們的人生。隔著螢幕、隔著舞台 甚至隔著不同的國家 我們其實是兩個完全不同世界的人。 但後來我覺得 追星的意義從來都不是 「一定要被她們看見」。 而是在人生很普通、甚至有點迷惘的時候，剛好有一群人出現在你的世界裡，讓你開始期待某一天、某一首歌、某一場演唱會。 也許他們不知道我曾經因為他們笑過、哭過，也不知道那些歌陪我走過什麼。 但那又怎樣？ 有些相遇，本來就不是為了讓彼此認識。 他們出現在我的青春裡，而我剛好也在他們的某一段時間裡，成為了台下無數個為他們鼓掌的人之一。 對我來說，這就已經有意義了。 追星不是把自己的人生交給另一個人，而是因為喜歡一個人、一個團體，讓原本只有自己的生活，多了一些值得期待的東西。 所以就算有一天我不再像現在這麼喜歡了，我也不會覺得這段時間是浪費。 因為我曾經真心喜歡過。 而人生能有一件事情，讓你毫無保留地覺得「我就是喜歡」，其實已經很難得了。",
+        Highlight_Quote1: "有些相遇，本來就不是為了讓彼此認識。",
+        Highlight_Quote2: "而人生能有一件事情，讓你毫無保留地覺得「我就是喜歡」，其實已經很難得了。",
+        Meaning_Tag: "Healing_Comfort; Hope; Connection_Bonding",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-34",
+        Full_Text: "追星其實追的是你自己，偶像是一面鏡子，你借著他的光，看到了那個同樣想變得閃閃發光的自己。",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-35",
+        Full_Text: "其實追星本身沒有意義 就跟上班一樣 但你在中間遇到的人事物 都是你賦予他的意義 可能開心可能快樂可能難過可能痛苦 只要你覺得就是有意義",
+        Highlight_Quote1: "都是你賦予他的意義",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-36",
+        Full_Text: "意義是自己給出的答案 我的答案是：看著他在舞台的樣子，是自己的理想目標，那就朝著這個目標前進，不能說同甘共苦，是發生事情的共享情緒，而在情緒轉折後都能更勇敢的去面對下一分鐘的自己，是他帶我走出低潮的，那我更應該在他後面支持他的，這是他給予我追星這件事的意義",
+        Highlight_Quote1: "這是他給予我追星這件事的意義",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-37",
+        Full_Text: "在我絕望的時候 可以獲得一股繼續走下去的力量 那個力量不是說真的你會好起來 但那個當下注意力會被轉移 會獲得安慰",
+        Highlight_Quote1: "在我絕望的時候 可以獲得一股繼續走下去的力量",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-38",
+        Full_Text: "從他們身上學習美好和敬佩的特質 與其說是愛著偶像 更像是佩服的人",
+        Highlight_Quote1: "與其說是愛著偶像 更像是佩服的人",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-39",
+        Full_Text: "在 喪屍一般的生活中，有他支撐著，生命多了期待。 告訴你要好好吃飯，好好睡覺，好好生活，為了答應他，而努力做到。",
+        Highlight_Quote1: "在 喪屍一般的生活中，有他支撐著，生命多了期待。",
+        Highlight_Quote2: "為了答應他，而努力做到。",
+        Meaning_Tag: "Hope; Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-40",
+        Full_Text: "低潮時看一下他們的影片，情緒一下就過去了。然後就可以理性的做一些事了。可以達到這樣效果，這樣的花費其實還好。效果差時，花費就會減少。我覺得蠻平衡的，蠻好的。",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-41",
+        Full_Text: "當精神寄託 每當自己快崩潰時看看他們在舞台上閃耀的樣子 讓自己心情好一些 看著他們努力的樣子自己也會想跟著一起拼下去 更有前進的動力",
+        Highlight_Quote1: "看著他們努力的樣子自己也會想跟著一起拼下去 更有前進的動力",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-42",
+        Full_Text: "對我來說，追星不是一定要得到什麼 而是我在平凡的生活裡 有一個人可以讓我一直期待一直心動 也一直擁有快樂每天都可以給我動力繼續生活 給我很多鼓勵和安慰！！ 😭",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Hope; Strength_Support; Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-43",
+        Full_Text: "理性來說就是一種休閒或是一種不同模式的陪伴，可以照顧你情緒價值心靈健康的方法",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-44",
+        Full_Text: "在無趣的餘生點綴瘋狂的衝動。 他說要唱到80歲， 如果要陪他那我就70了。 不然本來只想活到60就好~",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-45",
+        Full_Text: "偷偷說， 在我對一切都提不起興趣、處在最低潮的那段時間， 是他們讓我重新有了期待，也有了繼續往前拼搏的動力。 雖然他們可能永遠不會知道， 但光是看著他們努力、看著他們在一起， 就會覺得自己的生活好像也多了一點值得期待的東西。  大概這就是我追星的意義吧。",
+        Highlight_Quote1: "是他們讓我重新有了期待，也有了繼續往前拼搏的動力。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Hope; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-46",
+        Full_Text: "追星就是他們讓你有力量走下去，無時無刻的陪伴你，偶像就是我的榜樣，我也堅信我所支持的偶像品德與各方面都是最優秀的",
+        Highlight_Quote1: "偶像就是我的榜樣",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-47",
+        Full_Text: "我在八月教召的時候，我有被鄰兵問同樣的問題 那時候我的解釋是 追星對我來說他就是一個給我人生中很大的動力 在我面臨低潮的時候 可以一直陪伴我 讓我度過很多難關 也是一個心靈寄託",
+        Highlight_Quote1: "給我人生中很大的動力",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Healing_Comfort",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-48",
+        Full_Text: "證明自己活著",
+        Highlight_Quote1: "證明自己活著",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-49",
+        Full_Text: "就只是覺得快樂就去做了，沒有在想什麼意義",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Happiness",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-50",
+        Full_Text: "以為對方是光 但自己也在發光 照亮著彼此 即使我在現生遇到困難挫折 還是會想起這美好的時光 就覺得值得了.....",
+        Highlight_Quote1: "以為對方是光 但自己也在發光 照亮著彼此",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-51",
+        Full_Text: "對我來說 他們或許一輩子都不會認識我 更沒有參與我的人生 但他們那些勇往直前的時刻 歡樂的時刻 卻都是陪我度過各種難過低潮的力量。 很多人都不懂追星到底要幹嘛 但 就算沒有明確的人生目標 他們也永遠是我們追星人的一顆星星 在我們前方 給我們方向 給我們能量 讓我們能繼續努力生活。僅此而已 ✨",
+        Highlight_Quote1: "陪我度過各種難過低潮的力量",
+        Highlight_Quote2: "他們也永遠是我們追星人的一顆星星",
+        Meaning_Tag: "Strength_Support; Growth_Inspiration; Hope",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-52",
+        Full_Text: "支撐著自己低谷的時候",
+        Highlight_Quote1: "支撐著自己低谷的時候",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-53",
+        Full_Text: "在我絕望的時候給我力量",
+        Highlight_Quote1: "在我絕望的時候給我力量",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-54",
+        Full_Text: "感到被愛，即使知道是假的",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-55",
+        Full_Text: "我的存在因為追星而有了意義",
+        Highlight_Quote1: "我的存在因為追星而有了意義",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-56",
+        Full_Text: "喜歡，不用太多的原因",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-57",
+        Full_Text: "提醒自己世界還有美好的人事物吧",
+        Highlight_Quote1: "提醒自己世界還有美好的人事物吧",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Hope; Strength_Support",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-58",
+        Full_Text: "靈魂嘅救贖",
+        Highlight_Quote1: "靈魂嘅救贖",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-59",
+        Full_Text: "讓自己活下去",
+        Highlight_Quote1: "讓自己活下去",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-60",
+        Full_Text: "讓自己變得更好",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-61",
+        Full_Text: "因為選擇愛他 讓我獲得真正的自由 🫶",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-62",
+        Full_Text: "「有人問我，追星到底能帶來什麼。我想了很久。 大概是當世界讓我快要喘不過氣時， 它成了我的氧氣。 當我快要被黑夜吞沒時， 它成了我的救贖。」",
+        Highlight_Quote1: "當我快要被黑夜吞沒時， 它成了我的救贖。",
+        Highlight_Quote2: "大概是當世界讓我快要喘不過氣時， 它成了我的氧氣。",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-63",
+        Full_Text: "2025第一個見到的韓星就是규현💙 從國中粉上他們的時候就下定決心有朝一日一定要去看他們 直到現在開始賺錢到每次宣布演唱會、搶票、買周邊、口袋破洞 雖然荷包失血，心卻非常滿足🥰 很感謝自己在中斷的時間裡重新回歸E.L.F的行列 重新接上他們的生活 大隊經歷的二十年、主唱的十年 各自都成長成更成熟的人 我想我在這段時間裡… 一定也能逐漸成長為自己所欣賞的人 😌 很感謝在製作應援物時認識的可愛粉絲們 我從SUJU、E.L.F、KYUpiter身上獲得的愛與幸福 滋養著我的追星路 有大家的陪伴，我不孤單 2025年，我來了👋",
+        Highlight_Quote1: "一定也能逐漸成長為自己所欣賞的人",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Growth_Inspiration; Happiness; Love_Affection; Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-64",
+        Full_Text: "謝謝我們永遠很暖也讓人安心的特隊 深夜的直播是再一次安定我的力量 讓我更能無畏懼的去相信我們會永遠一起 也謝謝你除了帶著弟弟們 也選擇放手讓這3個和你一樣身經百戰的弟弟們去外面的世界找尋自己更不一樣的面貌 我相信一切都不會變得太多，我只要帶著更多期待和祝福的心情，繼續和以往那樣的支持應援你們就好，對吧？ 不同形式的轉換，我也要讓你們更放心的往前走，因為我說過要陪你們走好久好久，直到寶藍海佈滿這世界的那天，我們都要一起 真的只要你們都好，我就會很幸福了 我啊還要喊 20051106 遍 Wu li ne elf or 啊 Suju&Elf not end,but and❤️❤️",
+        Highlight_Quote1: "真的只要你們都好，我就會很幸福了",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Hope; Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-65",
+        Full_Text: "致我愛的少年❤ - 願你和你愛的人都身體健康 願你自由，有空間愛你所愛 願你往後的日子只有歡笑與幸福 願你繼續勇敢追夢，續寫我們未完的故事 - 身後永遠有 suju、elf和家人作為你的後盾 李赫宰，生日快樂❤",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-66",
+        Full_Text: "嗚嗚嗚好感動🥺🥺🥺 無法用言語形容我愛你們💙 SUJU,ELF 我們20週年巡迴見 ❤️",
+        Highlight_Quote1: "無法用言語形容我愛你們",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-67",
+        Full_Text: "久違的香港場啊🔥🇭🇰 最難忘一定係一齊唱SHOW 仲要比赫 cue我地唱多次時 都唱得超齊🥺🥺 (希望可以無視我把聲🤣) 一直以來都好羨慕人地既應援做得咗成功 今次無練習 無人帶頭吹哨子 大家都係靠執生咁跟 beat HKELF真係好叻！巧感動🥺🥺🥺 亦都感謝安排呢次應援既 @sjhkelf.ig @sj_feat_elf 印嘅韓文+空耳歌詞係手幅💙 只好話主場真係 hyper 好多 一叫HK 一講廣東話就會嗌到癲 中途已經開始爛聲破音😂 身為重度拖延症患者 會繼續自私回味 然後佛系 Po 片😂 再次感謝幫我搶到飛既好事🥺 雖然係山頂位 睇唔到小表情 但可以完全無遮擋咁睇正面舞台 真係好 L 正！！！ 240907 SUPER JUNIOR < SUPER SHOW SPIN-OFF : Halftime > in HONG KONG 🇭🇰",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-68",
+        Full_Text: "陪你們走完娛樂圈，我就不再追星了",
+        Highlight_Quote1: "陪你們走完娛樂圈，我就不再追星了",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-69",
+        Full_Text: "只有追星人才懂 本命站在面前的那一刻，真的會落淚。 他什麼都沒做 只是出現在眼前 好像一路的委屈與疲憊，都在那一刻被救贖了。",
+        Highlight_Quote1: "在那一刻被救贖了",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-70",
+        Full_Text: "有感而發。 我追過很多團、很多人， 但 SJ 是第一個，讓我透過鏡頭之外的那些瞬間，真正感受到「愛」的人。 剛開始其實我是不相信的。 理智的想，粉絲那麼多，他怎麼可能記得我是誰？ 怎麼可能記得我的長相？ 茫茫人海之中，哪有什麼所謂的雙向奔赴。 直到今年年初，我去高雄巨蛋看 SS10。 我坐在蛋頂，最便宜的位置。 那個位置其實真的很遠，舞台上的他們在我眼裡小小的，現場的燈光又那麼亮。 可是那一天，我卻非常清楚地感受到—— 主賣揮手的時候，是一層一層這樣往上揮。 我很明顯地感受到，他很努力地一個一個去對上粉絲的視線。 特哥也是。 他很認真地一個個看過去，再深深地鞠躬。 明明我們之間隔著那麼遠的距離， 明明他們在我眼裡其實小得不得了， 可是我就是很清楚地感受到，那一瞬間，他們真的有看見我們。 也是從那時候開始，我就這樣啪搭一聲掉進去了。 因為我知道， 追他們，我是真的可以收到回應的",
+        Highlight_Quote1: "讓我透過鏡頭之外的那些瞬間，真正感受到「愛」的人。",
+        Highlight_Quote2: "因為我知道， 追他們，我是真的可以收到回應的",
+        Meaning_Tag: "Connection_Bonding; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-71",
+        Full_Text: "「如果能從偶像看向粉絲的眼神裡，看見那幾乎快溢出的愛意。那真的是一件很難得、也很幸福的事情。」",
+        Highlight_Quote1: "「如果能從偶像看向粉絲的眼神裡，看見那幾乎快溢出的愛意。那真的是一件很難得、也很幸福的事情。」",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Love_Affection; Happiness",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-72",
+        Full_Text: "我們家金藝聲 很總是有愛的看著他的光 所以他也成為了我們的光",
+        Highlight_Quote1: "所以他也成為了我們的光",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-73",
+        Full_Text: "追星人聽到真的會哭的一句話 「當你更愛自己的那一刻 他/她的任務就完成了」",
+        Highlight_Quote1: "當你更愛自己的那一刻 他/她的任務就完成了",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Self_Acceptance",
+        Super_Junior_Related: "N"
+      },
+      {
+        id: "post-74",
+        Full_Text: "大概在 2009 年左右，曾經非常瘋 Super Junior，喜歡了好多年，直到<MAMACITA>專輯後才漸漸淡出追星生活。 最近因為 BTS 的演唱會，又默默關注起現在的飯圈文化，卻發現現在的追星似乎跟以前有些不同，甚至少了那麼一點純粹。 也許是社群媒體太發達，總覺得有些粉絲把自己當成偶像後宮裡爭寵的嬪妃，小至不同場合比較誰的應援更好，大至不同國家互相比較偶像更偏愛誰，最後甚至演變成嫉妒、攻擊與仇恨。 看久了不禁想問，追星難道不能純粹一點嗎？ 喜歡一個偶像，買專輯、看演唱會、認真準備應援，單純享受他們帶來的快樂，我相信這才是偶像最希望看到的支持方式。 這幾年看著 Super Junior 這群老少年時不時來臺灣，即使早已不像當年那樣瘋狂，身為老粉絲還是覺得很欣慰，也依然默默支持著他們。 或許到現在才漸漸明白，追星的終點，從來不是想盡辦法成為偶像最偏愛的粉絲，而是無論他們走到哪個階段，都能用最純粹、不造成負擔的方式繼續支持他們。 喜歡不一定要被看見，能看著他們繼續在舞台上發光，就已經很幸福了。 共勉之。",
+        Highlight_Quote1: "喜歡不一定要被看見",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Happiness; Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-75",
+        Full_Text: "第一天， 我們用螢光棒排出「ELF💙SJ」。 第二天，他們居然在同一首歌反應擺，回了我們「SJ💙ELF」，還用雷射光打出ELF的中文「一輩子朋友」。 我當下真的整個愣住。 一開始還以為是我們把應援句子換了， 想說怎麼會這樣講話？ 下一秒突然意識到—— 等等，那是他們回的！！！ 情緒直接整個衝上來。 眼眶立刻熱到不行， 我猜他們第一天結束後，一定有人提起、有人討論、然後決定隔天在同一段、同一方式回應我們。 天啊，怎麼會這麼暖。 而且那一刻突然懂了， 或許他們在看到我們應援時， 大概就是這種感覺—— 完全沒心理準備、直接被愛意砸中。 你們呢？ 第二天有人發現字的順序對調了嗎？ 好想知道你們那時候內心跑馬燈在想什麼？是不是也跟我一樣被砸中！",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Connection_Bonding; Identity_Belonging; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-76",
+        Full_Text: "問 Super Junior 對你很重要嗎 很重要啊！\n論 誰給我活下去的力量？ ：朴正洙 \n誰給我重獲新生的感覺？ ：崔始源 \n誰在我不開心的時候笑聲感染了我？ ：金厲旭 \n誰每天都笑給我看？ ：李東海 \n誰告訴我不能死？ ：曹圭賢 \n誰用淳厚的嗓音在跟我講話？ ：金鍾雲 \n誰讓我心心疼？ ：申東熙 \n誰讓我有像朋友般的陪伴？ ：李赫宰 \n誰讓我知道原來人可以改變這麼多？ ：金希澈 \n他們就像我的光 9個缺一不可",
+        Highlight_Quote1: "他們就像我的光 缺一不可",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Salvation_Reason_to_Live; Hope; Strength_Support; Growth_Inspiration",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-77",
+        Full_Text: "❤ 有些感動，是走過歲月之後，才終於聽懂的 曾經的我，與追星幾乎沒有交集。 那時的我，從未想過，有一天，自己也會成為追逐舞台上那道光的人。 直到人生某個階段，迎來了一段幾乎超出自己所能承受的巨大壓力。 那份沉重，讓人光是努力維持日常生活，就已經耗盡了所有力氣。當時的我，只想找到一個出口，讓疲憊的心能夠暫時喘息。 也就是在那樣的時刻，我偶然走進了 Super Junior 的演唱會。 那是我人生中的第一場演唱會。 當燈光亮起、旋律響起，音樂與現場的熱情交織而來，讓我第一次真切感受到，原來在沉重的生活之外，仍然有一扇能夠透進光的窗。 那一晚，現實中的難題並沒有因此消失。 但至少在那幾個小時裡，我終於能暫時放下心中的重量，重新找回一點感受快樂的能力。 也是從那一刻起，我開始明白，原來有人願意為了一束光，走很遠的路。 一場原本只是想為自己尋找出口的演唱會，卻意外開啟了我從未預想過的追星旅程。",
+        Highlight_Quote1: "當時的我，只想找到一個出口，讓疲憊的心能夠暫時喘息。",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Memories_Nostalgia; Strength_Support; Love_Affection; Happiness; Healing_Comfort",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-78",
+        Full_Text: "原來，有些喜歡，是在人生最艱難的時候悄悄萌芽；有些感動，則要等到走過歲月之後，才能真正聽懂。 而那些年少時不曾追逐的星光，沒想到在多年以後，竟成了心裡最柔軟的一束光。❤️",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Healing_Comfort; Memories_Nostalgia",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-79",
+        Full_Text: "謝謝這個世界讓我遇見 super junior 謝謝在追星這條路上遇到的各位貴人們 謝謝因為蘇啾，讓我認識更多很好很好的人 謝謝自己成為欸噗💙 各位欸噗們，20歲生日快樂🎂 有蘇啾有欸噗，是世上最幸福的事情！！ 擁有這一切，就像 miracle🫶 未來在這條路上還請各位請多多指教🙋 就一起走下去吧✌",
+        Highlight_Quote1: "未來在這條路上還請各位請多多指教",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-80",
+        Full_Text: "🎂711是我入坑蘇啾的一週年💙 因緣際會的關係， 讓我從去年7月之前只知道 sorry sorry 這首歌 還不知道 super junior 裡面誰是誰 到現在愛他們愛到無法自拔， 覺得自己的人生好幸福可以愛上他們 成為其中一個讓他們肩膀高高欸噗💙 還沒追星前，原本生活真的枯燥乏味， 可以用平淡也是一種幸福一直說服自己 但後來認識蘇啾後，除了每天聽歌、看綜藝考古 還有每天的應援應援應援 每天反覆出生再死亡再出生…… 真的很珍惜著蘇啾和大家，我的生活多了也多值得珍藏的回憶",
+        Highlight_Quote1: "覺得自己的人生好幸福可以愛上他們",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection; Happiness",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-81",
+        Full_Text: "直播看完後的自言自語😊 想把今天的感受寫下來。不是因為怕自己忘記今天發生了什麼，我覺得有些畫面，大概過很久很久都還是會記得。只是或許有一天，我還記得發生了什麼，卻已經忘記現在的自己，曾經因為這些畫面有過多深的感動。所以想趁著現在，心裡那股暖暖的感覺還沒有散掉的時候，把它留下來。也許未來某一天，看完他們另一場演出，又或許是東海下一次 solo 開始的時候，我會再回來看看，原來我曾經有過這樣的感受。 今天是東海第一次 solo tour《ALIVE》安可的最後一天。從這趟巡演開始，《Beautiful》一直是一個很特別的存在。十七年前，東海第一次有自己的 solo 舞台，那時候的他因為覺得一個人站在舞台上很寂寞，所以找了銀赫陪他。十七年後，他把這首歌重新放進自己的第一次 solo concert，只是這一次，銀赫沒有真的站在他的身邊，而是變成了布幕上的一道剪影。那道剪影就這樣陪著東海走過一場又一場，大家一直猜那是不是銀赫，連工作人員都問過東海，那個剪影是不是有什麼隱喻，可是東海只說，等 solo tour 結束以後再告訴大家。",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Love_Affection; Memories_Nostalgia",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-82",
+        Full_Text: "做應援不容易，被偶像看到也不容易，你們很棒💙💙",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-83",
+        Full_Text: "你地值得嘅🫶🫶",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-84",
+        Full_Text: "光是看到文字就覺得好感動😭替你們開心！！辛苦了~",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-85",
+        Full_Text: "辛苦你哋，多謝你哋嘅付出💙💙💙💙💙",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-86",
+        Full_Text: "真的真的替你们开心！！今晚要睡一下喔。明天要美美见金先生！",
+        Highlight_Quote1: "",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection",
+        Super_Junior_Related: "Y"
+      },
+      {
+        id: "post-87",
+        Full_Text: "雙方的愛意都好驚人💙",
+        Highlight_Quote1: "雙方的愛意都好驚人💙",
+        Highlight_Quote2: "",
+        Meaning_Tag: "Identity_Belonging; Love_Affection; Connection_Bonding",
+        Super_Junior_Related: "Y"
+      }
+    ];
+
+    // 標籤中文對照（用於介面顯示，資料層仍保留原始英文標籤以便分析）
+    const tagLabelMap = {
+      "Love_Affection": "愛與深情",
+      "Strength_Support": "力量與支撐",
+      "Hope": "希望與期盼",
+      "Growth_Inspiration": "成長與啟發",
+      "Happiness": "快樂與幸福",
+      "Connection_Bonding": "連結與羈絆",
+      "Identity_Belonging": "認同與歸屬",
+      "Healing_Comfort": "療癒與慰藉",
+      "Salvation_Reason_to_Live": "救贖與生存意義",
+      "Self_Acceptance": "自我接納",
+      "Memories_Nostalgia": "回憶與懷舊"
+    };
+
+    // 每個標籤的簡短分析說明（含頻次與佔比）
+    const tagAnalysisMap = {
+      "Love_Affection": "Love_Affection（愛與深情）｜出現 48 次（佔總貼文 55.2%）：整個粉絲文本庫最核心的情感基底。表現為對偶像毫無保留的喜愛、珍惜、自豪與長情陪伴，展現「不強求回報、只願對方幸福與健康」的純粹情感。",
+      "Strength_Support": "Strength_Support（力量與支撐）｜出現 30 次（佔總貼文 34.5%）：偶像如同精神上的「維他命」或「點滴」，在學業壓力、職場瓶頸或生活低潮時支撐薄弱意志力，賦予繼續向前的勇氣。",
+      "Hope": "Hope（希望與期盼）｜出現 19 次（佔總貼文 21.8%）：展現對「下一次重逢」的強烈約定感與對未來人生的正向盼望，使粉絲在日常瑣碎中擁有明確的精神寄託。",
+      "Growth_Inspiration": "Growth_Inspiration（成長與啟發）｜出現 18 次（佔總貼文 20.7%）：偶像在舞台上的專業堅持、自律管理與生命力成為效法榜樣，激勵學習新語言、培養新技能，並在現實中成為更勇敢、更優秀的人。",
+      "Happiness": "Happiness（快樂與幸福感）｜出現 17 次（佔總貼文 19.5%）：記錄看演出、參與應援或看見笑容時的純粹喜悅與情緒釋放，甚至包含「即使流淚也是幸福的」高度情感滿足體驗。",
+      "Connection_Bonding": "Connection_Bonding（連結與羈絆）｜出現 17 次（佔總貼文 19.5%）：體現粉絲與偶像之間「雙向奔赴」的深刻情感紐帶，以及粉絲與同好之間因共同熱愛而產生的溫暖陪伴與共鳴。",
+      "Identity_Belonging": "Identity_Belonging（認同與歸屬感）｜出現 16 次（佔總貼文 18.4%）：透過專屬應援色、社群稱謂與巡演里程碑，確認身為粉絲群體一員的驕傲與文化歸屬感。",
+      "Healing_Comfort": "Healing_Comfort（療癒與慰藉）｜出現 15 次（佔總貼文 17.2%）：在疲憊、委屈或情緒潰堤時，偶像的音樂、話語與存在成為安全的「情緒出口」與避風港，撫平內心創傷。",
+      "Salvation_Reason_to_Live": "Salvation_Reason_to_Live（救贖與生存意義）｜出現 13 次（佔總貼文 14.9%）：具高度存在主義色彩，在最黑暗、自我否定或絕望時刻成為「救了自己一遍又一遍」的力量，重拾世界美好與活下去的理由。",
+      "Self_Acceptance": "Self_Acceptance（自我接納）｜出現 8 次（佔總貼文 9.2%）：透過追星歷程學會擁抱不完美的自己與接納高低起伏，從「討厭自己」轉化為肯定自我價值與內在完整。",
+      "Memories_Nostalgia": "Memories_Nostalgia（回憶與懷舊）｜出現 4 次（佔總貼文 4.6%）：將青春歲月、特定人生階段與偶像活動軌跡交織，成為日後反覆回味、支撐當下的珍貴生命記憶。",
+      "Super Junior Fandom": "「Super Junior Fandom」（Super Junior_Related = Y）｜共 47 則：匯集與 Super Junior 成員、舞台、巡演或寶藍海直接相關的粉絲敘事與現場記憶。",
+      "Meanings of Fandom": "「Meanings of Fandom」（Super Junior_Related = N）｜共 40 則：側重粉絲文化在日常空間、情緒實踐與自我理解中生成的普遍情感意義。"
+    };
+
+    const defaultTagAnalysis =
+      "「all」彙整所有粉絲敘事片段與相遇理由；點選任一標籤或彈幕，即可在右側查看該標籤的分析說明與文本列表。";
+
+    // 標籤拼寫修正表（避免原始資料的打字誤差影響分類）
+    const tagSpellingFixMap = {
+      "Stength_Support": "Strength_Support",
+      "Strength_Suport": "Strength_Support",
+      "Grow_Inspiration": "Growth_Inspiration",
+      "Identit_Belonging": "Identity_Belonging",
+      "Love": "Love_Affection"
+    };
+
+    // 短摘要（當 Highlight_Quote 皆為空時，取全文前段作為彈幕文字）
+    function buildExcerpt(text, maxLen = 46) {
+      const normalized = String(text || "").replace(/\s+/g, " ").trim();
+      return normalized.length > maxLen ? `${normalized.slice(0, maxLen)}…` : normalized;
+    }
+
+    // 正規化資料：拆分 Meaning_Tag（以 ";" 分隔）並依 Super Junior_Related 加上對應標籤
+    const fandomEntries = rawFandomEntries.map((entry, idx) => {
+      const baseTags = Array.from(new Set(
+        String(entry.Meaning_Tag || "")
+          .split(";")
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((t) => tagSpellingFixMap[t] || t)
+      ));
+
+      const relFlag = String(entry["Super_Junior_Related"] || entry["Super Junior_Related"] || "").trim().toUpperCase();
+      const relationTag = relFlag === "Y" ? "Super Junior Fandom" : "Meanings of Fandom";
+
+      const fullText = String(entry.Full_Text || "").trim();
+      const quotes = [entry.Highlight_Quote1, entry.Highlight_Quote2]
+        .map((q) => String(q || "").trim())
+        .filter(Boolean);
+
+      return {
+        id: entry.id || `post-${idx + 1}`,
+        fullText,
+        quotes: quotes.length > 0 ? quotes : [buildExcerpt(fullText)],
+        tags: Array.from(new Set([...baseTags, relationTag])),
+        primaryTags: baseTags,
+        related: relFlag === "Y" ? "Y" : "N",
+        analysis: tagAnalysisMap[baseTags[0]] || defaultTagAnalysis,
+        seq: idx + 1
+      };
+    });
+
+    // 收集所有可用標籤（維持固定順序並自動納入其他新標籤）
+    const preferredTagOrder = [
+      "Love_Affection",
+      "Strength_Support",
+      "Hope",
+      "Growth_Inspiration",
+      "Happiness",
+      "Connection_Bonding",
+      "Identity_Belonging",
+      "Healing_Comfort",
+      "Salvation_Reason_to_Live",
+      "Self_Acceptance",
+      "Memories_Nostalgia",
+      "Super Junior Fandom",
+      "Meanings of Fandom"
+    ];
+
+    const availableTagsSet = new Set();
+    fandomEntries.forEach((e) => e.tags.forEach((t) => availableTagsSet.add(t)));
+    const orderedTags = [
+      ...preferredTagOrder.filter((t) => availableTagsSet.has(t)),
+      ...Array.from(availableTagsSet).filter((t) => !preferredTagOrder.includes(t))
+    ];
+
+    // 依標籤統計出現次數（供標籤按鈕顯示數字）
+    const tagCountMap = {};
+    fandomEntries.forEach((e) => e.tags.forEach((t) => {
+      tagCountMap[t] = (tagCountMap[t] || 0) + 1;
+    }));
+
+    /* ==================== 5. Part C+ 彈幕互動引擎（高亮雙語錄、💙按讚、標籤解析與相似文本） ==================== */
+    const danmakuStage = document.getElementById('danmakuStage');
+    const danmakuTagBar = document.getElementById('danmakuTagBar');
+    const toggleDanmakuBtn = document.getElementById('toggleDanmakuBtn');
+    const refreshDanmakuBtn = document.getElementById('refreshDanmakuBtn');
+    const danmakuStatusLabel = document.getElementById('danmakuStatusLabel');
+
+    const previewTagTitle = document.getElementById('previewTagTitle');
+    const previewTagAnalysis = document.getElementById('previewTagAnalysis');
+    const previewTagTextsCount = document.getElementById('previewTagTextsCount');
+    const previewTagTextList = document.getElementById('previewTagTextList');
+
+    const quoteModal = document.getElementById('quoteModal');
+    const closeQuoteModalBtn = document.getElementById('closeQuoteModalBtn');
+    const modalLikeBtn = document.getElementById('modalLikeBtn');
+    const modalQuoteText = document.getElementById('modalQuoteText');
+    const modalFullText = document.getElementById('modalFullText');
+    const modalTagsText = document.getElementById('modalTagsText');
+    const modalSimilarList = document.getElementById('modalSimilarList');
+
+    let activeTagFilter = 'all';
+    let isDanmakuPaused = false;
+    let danmakuTimer = null;
+    let danmakuSpawnQueue = [];
+    let lastLaneIndex = -1;
+    let activeModalRecord = null;
+    const likedQuoteKeys = new Set();
+
+    function formatTagDisplay(tag) {
+      return tag.replace(/_/g, ' ');
+    }
+
+    function formatTagAnalysisHTML(text) {
+      if (!text) return '';
+      const idx = text.indexOf('｜');
+      if (idx === -1) return text;
+      const title = text.slice(0, idx).trim().replace(/_/g, ' ');
+      const body = text.slice(idx + 1).trim();
+      return `<strong class="tag-analysis-title">${title}</strong><br>${body}`;
+    }
+
+    function buildTagFilterButtons() {
+      danmakuTagBar.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `tag-filter-btn ${activeTagFilter === 'all' ? 'is-active' : ''}`;
+      allBtn.setAttribute('data-tag', 'all');
+      allBtn.textContent = '全部';
+      allBtn.addEventListener('click', () => selectTagFilter('all', allBtn));
+      danmakuTagBar.appendChild(allBtn);
+
+      orderedTags.forEach((tag) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tag-filter-btn ${activeTagFilter === tag ? 'is-active' : ''}`;
+        btn.setAttribute('data-tag', tag);
+        btn.title = tagAnalysisMap[tag] || tag;
+
+        const zhLabel = tagLabelMap[tag];
+        const displayTag = formatTagDisplay(tag);
+        if (zhLabel) {
+          btn.innerHTML = `<span>${displayTag}</span><span class="tag-filter-zh">${zhLabel}</span>`;
+        } else {
+          btn.innerHTML = `<span>${displayTag}</span>`;
+        }
+
+        btn.addEventListener('click', () => selectTagFilter(tag, btn));
+        danmakuTagBar.appendChild(btn);
+      });
+    }
+
+    // 標籤按鈕的兩行式排版與中文說明（純 CSS，於樣式表末端追加，避免執行時改動 DOM 結構）
+    (function injectTagButtonStyles() {
+      const css = `
+        .tag-filter-btn {
+          display: inline-flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.02rem;
+          line-height: 1.15;
+          padding-top: 0.32rem;
+          padding-bottom: 0.32rem;
+        }
+        .tag-filter-zh {
+          font-size: 0.72rem;
+          font-weight: 500;
+          color: rgba(186, 230, 253, 0.8);
+          letter-spacing: 0.02em;
+        }
+        .tag-filter-btn.is-active .tag-filter-zh {
+          color: #e0f2fe;
+        }
+        .preview-quote-block .preview-quote-text {
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          word-break: break-word;
+        }
+      `;
+      const sheet = document.createElement('style');
+      sheet.setAttribute('data-part-cplus', 'tag-buttons');
+      sheet.textContent = css;
+      document.head.appendChild(sheet);
+    })();
+
+    function selectTagFilter(tag, clickedBtn) {
+      danmakuTagBar.querySelectorAll('.tag-filter-btn').forEach((b) => b.classList.remove('is-active'));
+      if (clickedBtn) {
+        clickedBtn.classList.add('is-active');
+      }
+      activeTagFilter = tag;
+      danmakuStatusLabel.textContent = `目前顯示：${tag === 'all' ? '全部標籤' : tag}`;
+      startDanmakuEngine(true);
+    }
+
+    function getMatchingEntries(tag) {
+      if (tag === 'all') return fandomEntries;
+      return fandomEntries.filter((entry) => entry.tags.includes(tag));
+    }
+
+    function getDanmakuStreamItems() {
+      const entries = getMatchingEntries(activeTagFilter);
+      const stream = [];
+      entries.forEach((entry, entryIdx) => {
+        entry.quotes.forEach((quoteText, qIdx) => {
+          const key = `${entry.id}::q${qIdx}`;
+          const displayText =
+            quoteText.length > 52 ? buildExcerpt(quoteText, 52) : quoteText;
+          stream.push({
+            key,
+            entry,
+            quote: displayText,
+            tone: (entryIdx + qIdx) % 2 === 0 ? "blue" : "ice"
+          });
+        });
+      });
+      return stream;
+    }
+
+    function renderRightTagPanel(focusTag, focusEntry) {
+      const targetTag = focusTag || (activeTagFilter === 'all' ? (focusEntry?.primaryTags[0] || 'Love_Affection') : activeTagFilter);
+      const analysisText = tagAnalysisMap[targetTag] || focusEntry?.analysis || defaultTagAnalysis;
+      const relatedEntries = getMatchingEntries(targetTag);
+
+      const displayTag = formatTagDisplay(targetTag);
+      previewTagTitle.textContent = `標籤解析：${displayTag}${tagLabelMap[targetTag] ? ` · ${tagLabelMap[targetTag]}` : ''}`;
+      previewTagAnalysis.innerHTML = formatTagAnalysisHTML(analysisText);
+      previewTagTextsCount.textContent = `此標籤下的文本（共 ${relatedEntries.length} 則 · 點擊切換）`;
+
+      previewTagTextList.innerHTML = '';
+      relatedEntries.forEach((entry) => {
+        const block = document.createElement('div');
+        block.className = 'preview-quote-block';
+        const isFocused = focusEntry && focusEntry.id === entry.id;
+        if (isFocused) block.style.borderColor = '#fef08a';
+
+        const previewText = entry.fullText.replace(/\s+/g, ' ');
+        block.innerHTML = `
+          <div class="preview-quote-text">${previewText}</div>
+          <div class="preview-quote-tags">#${entry.seq} · tags: ${entry.tags.join(' ; ')}</div>
+        `;
+        block.addEventListener('click', () => {
+          const defaultQuote = entry.quotes[0] || entry.fullText;
+          renderRightTagPanel(targetTag, entry);
+          openQuoteDetailModal({
+            key: `${entry.id}::q0`,
+            entry,
+            quote: defaultQuote
+          });
+        });
+        previewTagTextList.appendChild(block);
+      });
+    }
+
+    function findSimilarEntries(targetEntry, limit = 3) {
+      const targetSet = new Set(targetEntry.tags);
+      const scored = fandomEntries
+        .filter((other) => other.id !== targetEntry.id)
+        .map((other) => {
+          let shared = 0;
+          other.tags.forEach((t) => {
+            if (targetSet.has(t)) shared++;
+          });
+          return { entry: other, shared };
+        })
+        .sort((a, b) => b.shared - a.shared);
+
+      return scored.slice(0, limit).map((item) => item.entry);
+    }
+
+    function updateModalLikeButtonUI(key) {
+      const isLiked = likedQuoteKeys.has(key);
+      modalLikeBtn.textContent = isLiked ? '💙 已按讚' : '💙 按讚';
+      modalLikeBtn.classList.toggle('is-active', isLiked);
+    }
+
+    function syncDanmakuLikeBadgesUI() {
+      danmakuStage.querySelectorAll('.danmaku-item').forEach((el) => {
+        const key = el.getAttribute('data-quote-key');
+        const badge = el.querySelector('.danmaku-like-badge');
+        if (!key || !badge) return;
+        const isLiked = likedQuoteKeys.has(key);
+        badge.classList.toggle('is-liked', isLiked);
+        badge.setAttribute('aria-label', isLiked ? '取消按讚' : '按讚');
+      });
+    }
+
+    function toggleQuoteLike(key) {
+      if (!key) return;
+      if (likedQuoteKeys.has(key)) {
+        likedQuoteKeys.delete(key);
+      } else {
+        likedQuoteKeys.add(key);
+      }
+      syncDanmakuLikeBadgesUI();
+      if (activeModalRecord && activeModalRecord.key === key) {
+        updateModalLikeButtonUI(key);
+      }
+    }
+
+    function openQuoteDetailModal(record) {
+      activeModalRecord = record;
+      const { entry, quote, key } = record;
+
+      modalQuoteText.textContent = `「${quote}」`;
+      modalFullText.textContent = entry.fullText;
+      modalTagsText.textContent = `#${entry.seq} · ${entry.tags.join(' ; ')} · ${entry.related === 'Y' ? 'Super Junior 相關文本' : '粉絲文化普遍文本'}`;
+
+      const analysisEl = document.getElementById('modalAnalysisText');
+      if (analysisEl) {
+        const tagForAnalysis = entry.primaryTags[0] || 'Love_Affection';
+        analysisEl.innerHTML = formatTagAnalysisHTML(tagAnalysisMap[tagForAnalysis] || entry.analysis);
+      }
+
+      updateModalLikeButtonUI(key);
+
+      const similarList = findSimilarEntries(entry, 3);
+      modalSimilarList.innerHTML = '';
+
+      if (similarList.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'modal-body-text';
+        emptyEl.textContent = '目前尚無其他相似文本。';
+        modalSimilarList.appendChild(emptyEl);
+      } else {
+        similarList.forEach((simEntry, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'similar-text-item';
+          const shortSnippet =
+            simEntry.fullText.length > 68 ? `${simEntry.fullText.slice(0, 68)}……` : simEntry.fullText;
+
+          btn.innerHTML = `
+            <div class="similar-text-excerpt">${shortSnippet}</div>
+            <div class="similar-text-meta">#${simEntry.seq} · tags: ${simEntry.tags.join(' ; ')}</div>
+          `;
+
+          btn.addEventListener('click', () => {
+            const nextQuote = simEntry.quotes[0] || simEntry.fullText;
+            const nextTag = simEntry.primaryTags[0] || activeTagFilter;
+            renderRightTagPanel(nextTag, simEntry);
+            openQuoteDetailModal({
+              key: `${simEntry.id}::q${idx % simEntry.quotes.length}`,
+              entry: simEntry,
+              quote: nextQuote
+            });
+          });
+
+          modalSimilarList.appendChild(btn);
+        });
+      }
+
+      quoteModal.classList.add('is-open');
+    }
+
+    modalLikeBtn.addEventListener('click', () => {
+      if (activeModalRecord) {
+        toggleQuoteLike(activeModalRecord.key);
+      }
+    });
+
+    closeQuoteModalBtn.addEventListener('click', () => {
+      quoteModal.classList.remove('is-open');
+    });
+
+    quoteModal.addEventListener('click', (e) => {
+      if (e.target === quoteModal) {
+        quoteModal.classList.remove('is-open');
+      }
+    });
+
+    function refillDanmakuQueue() {
+      const stream = getDanmakuStreamItems();
+      const shuffled = [...stream];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      danmakuSpawnQueue = shuffled;
+    }
+
+    function spawnSingleDanmaku() {
+      if (isDanmakuPaused || currentView !== 'partCPlus') return;
+      if (danmakuSpawnQueue.length === 0) {
+        refillDanmakuQueue();
+      }
+      if (danmakuSpawnQueue.length === 0) return;
+
+      const record = danmakuSpawnQueue.shift();
+
+      const totalLanes = 7;
+      let lane = Math.floor(Math.random() * totalLanes);
+      if (lane === lastLaneIndex) {
+        lane = (lane + 1) % totalLanes;
+      }
+      lastLaneIndex = lane;
+
+      const el = document.createElement('div');
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.className = `danmaku-item ${record.tone === 'ice' ? 'ice-tone' : ''}`;
+      el.setAttribute('data-quote-key', record.key);
+      el.style.top = `${16 + lane * 44}px`;
+      el.title = buildExcerpt(record.entry.fullText, 120);
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = record.quote;
+
+      const likeSpan = document.createElement('span');
+      likeSpan.className = `danmaku-like-badge ${likedQuoteKeys.has(record.key) ? 'is-liked' : ''}`;
+      likeSpan.textContent = '💙';
+      likeSpan.title = '點擊按讚';
+      likeSpan.addEventListener('click', (evt) => {
+        evt.stopPropagation();
+        toggleQuoteLike(record.key);
+      });
+
+      el.appendChild(textSpan);
+      el.appendChild(likeSpan);
+
+      const duration = 12.5 + Math.random() * 4.5;
+      el.style.animationDuration = `${duration.toFixed(1)}s`;
+
+      const handleOpenDetail = () => {
+        const preferredTag =
+          activeTagFilter !== 'all'
+            ? activeTagFilter
+            : (record.entry.primaryTags[0] || 'Love_Affection');
+        renderRightTagPanel(preferredTag, record.entry);
+        openQuoteDetailModal(record);
+      };
+
+      el.addEventListener('click', handleOpenDetail);
+      el.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          handleOpenDetail();
+        }
+      });
+      el.addEventListener('animationend', () => el.remove());
+
+      danmakuStage.appendChild(el);
+    }
+
+    function clearDanmakuStage() {
+      danmakuStage.querySelectorAll('.danmaku-item').forEach((node) => node.remove());
+    }
+
+    function stopDanmakuEngine(clearItems = false) {
+      if (danmakuTimer) {
+        clearInterval(danmakuTimer);
+        danmakuTimer = null;
+      }
+      if (clearItems) {
+        clearDanmakuStage();
+      }
+    }
+
+    function startDanmakuEngine(resetAll = false) {
+      stopDanmakuEngine(resetAll);
+      if (resetAll) {
+        isDanmakuPaused = false;
+        danmakuStage.classList.remove('is-paused');
+        toggleDanmakuBtn.textContent = '暫停彈幕';
+        refillDanmakuQueue();
+        const initialTag = activeTagFilter === 'all' ? (orderedTags[0] || 'Love_Affection') : activeTagFilter;
+        renderRightTagPanel(initialTag, getMatchingEntries(initialTag)[0]);
+      }
+
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => spawnSingleDanmaku(), i * 650);
+      }
+
+      danmakuTimer = setInterval(() => {
+        spawnSingleDanmaku();
+      }, 1650);
+    }
+
+    buildTagFilterButtons();
+
+    toggleDanmakuBtn.addEventListener('click', () => {
+      isDanmakuPaused = !isDanmakuPaused;
+      if (isDanmakuPaused) {
+        danmakuStage.classList.add('is-paused');
+        toggleDanmakuBtn.textContent = '繼續彈幕';
+      } else {
+        danmakuStage.classList.remove('is-paused');
+        toggleDanmakuBtn.textContent = '暫停彈幕';
+      }
+    });
+
+    refreshDanmakuBtn.addEventListener('click', () => {
+      startDanmakuEngine(true);
+    });
+    // ==================== 【彈幕與詳情互動補充一】結束 ====================
+
+    /* ==================== 3. 全站視圖切換與純寶藍星光脈動控制 ==================== */
+    const partA = document.getElementById('partA');
+    const partB = document.getElementById('partB');
+    const partC = document.getElementById('partC');
+    const partCPlus = document.getElementById('partCPlus');
+    const globalNavBar = document.getElementById('globalNavBar');
+    const jumpToDollsBtn = document.getElementById('jumpToDollsBtn');
+    const fanlightBtn = document.getElementById('fanlightBtn');
+    const dollMapBtn = document.getElementById('dollMapBtn');
+    const openFandomVoicesBtn = document.getElementById('openFandomVoicesBtn');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    let currentView = 'partA';
+    let isTransitioning = false;
+    let waveMood = 'wave';
+
+    function triggerStarlightFlash(onMidpoint, duration = 780) {
+      flashOverlay.classList.add('active');
+      setTimeout(() => {
+        if (typeof onMidpoint === 'function') {
+          onMidpoint();
+        }
+      }, Math.round(duration * 0.5));
+      setTimeout(() => {
+        flashOverlay.classList.remove('active');
+      }, duration);
+    }
+
+    function updateNavState(targetView) {
+      if (targetView === 'partA') {
+        globalNavBar.classList.remove('is-visible');
+      } else {
+        globalNavBar.classList.add('is-visible');
+      }
+
+      jumpToDollsBtn.style.display = targetView === 'partB' ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('[data-nav-target]').forEach((btn) => {
+        if (btn.getAttribute('data-nav-target') === targetView) {
+          btn.classList.add('is-active');
+        } else {
+          btn.classList.remove('is-active');
+        }
+      });
+    }
+
+    function navigateToView(targetView, options = {}) {
+      if (isTransitioning || currentView === targetView) return;
+      isTransitioning = true;
+
+      if (options.glowFanlight) {
+        fanlightBtn.classList.add('is-glowing');
+      }
+
+      if (currentView === 'partCPlus' && targetView !== 'partCPlus') {
+        stopDanmakuEngine(true);
+      }
+
+      triggerStarlightFlash(() => {
+        partA.classList.add('is-hidden');
+        partB.classList.remove('is-visible');
+        partC.classList.remove('is-visible');
+        partCPlus.classList.remove('is-visible');
+
+        document.body.classList.remove('in-part-b', 'in-part-c');
+
+        if (targetView === 'partA') {
+          partA.classList.remove('is-hidden');
+          waveMood = 'wave';
+        } else if (targetView === 'partB') {
+          partB.classList.add('is-visible');
+          document.body.classList.add('in-part-b');
+          waveMood = 'wave';
+          syncRowHeights();
+          requestAnimationFrame(syncRowHeights);
+          observeTimelineItems();
+        } else if (targetView === 'partC') {
+          partC.classList.add('is-visible');
+          document.body.classList.add('in-part-c');
+          waveMood = 'stardust';
+        } else if (targetView === 'partCPlus') {
+          partCPlus.classList.add('is-visible');
+          document.body.classList.add('in-part-c');
+          waveMood = 'stardust';
+          startDanmakuEngine(true);
+        }
+
+        currentView = targetView;
+        updateNavState(targetView);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }, 780);
+
+      setTimeout(() => {
+        fanlightBtn.classList.remove('is-glowing');
+        isTransitioning = false;
+      }, 820);
+    }
+
+    fanlightBtn.addEventListener('click', () => navigateToView('partB', { glowFanlight: true }));
+    dollMapBtn.addEventListener('click', () => {
+      dollMapBtn.classList.add('is-excited');
+      navigateToView('partC');
+    });
+    openFandomVoicesBtn.addEventListener('click', () => {
+      openFandomVoicesBtn.classList.add('is-excited');
+      navigateToView('partCPlus');
+    });
+
+    document.querySelectorAll('[data-nav-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-nav-target');
+        navigateToView(target);
+      });
+    });
+
+    jumpToDollsBtn.addEventListener('click', () => {
+      dollMapBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    function observeTimelineItems() {
+      const targets = document.querySelectorAll('.timeline-row, .timeline-present-wrapper');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              syncRowHeights();
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      targets.forEach((el) => observer.observe(el));
+    }
+
+    /* ==================== 4. Part D 彈出展示視窗與金色記憶球生成動畫 ==================== */
+    const openPartDModalBtn = document.getElementById('openPartDModalBtn');
+    const partDModal = document.getElementById('partDModal');
+    const partDStarfield = document.getElementById('partDStarfield');
+    const closePartDModalBtn = document.getElementById('closePartDModalBtn');
+    const partDFormStage = document.getElementById('partDFormStage');
+    const partDGeneratingStage = document.getElementById('partDGeneratingStage');
+    const partDResultStage = document.getElementById('partDResultStage');
+    const emergedSummaryBadge = document.getElementById('emergedSummaryBadge');
+
+    let partDGenerateTimer = null;
+
+    function populatePartDStarfield() {
+      if (!partDStarfield || partDStarfield.childElementCount > 0) return;
+
+      const starCoords = [
+        [7, 10, 3], [16, 22, 2.2], [27, 8, 2.8], [41, 14, 2.4], [58, 9, 3.2],
+        [74, 18, 2.5], [88, 12, 3], [12, 42, 2.6], [23, 56, 2], [35, 38, 2.8],
+        [66, 44, 2.4], [79, 52, 3], [91, 36, 2.2], [18, 72, 2.6], [48, 68, 2.2],
+        [72, 74, 2.8], [85, 66, 2.4]
+      ];
+
+      starCoords.forEach(([leftPct, topPct, sizePx], idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'partd-star-dot';
+        dot.style.left = `${leftPct}%`;
+        dot.style.top = `${topPct}px`;
+        dot.style.width = `${sizePx}px`;
+        dot.style.height = `${sizePx}px`;
+        dot.style.animationDelay = `${(idx * 0.32).toFixed(2)}s`;
+        partDStarfield.appendChild(dot);
+      });
+
+      const diamondPositions = [
+        { left: '10%', top: 68, rotate: -12, delay: '0.2s' },
+        { left: '84%', top: 74, rotate: 14, delay: '1.1s' },
+        { left: '14%', top: 290, rotate: 10, delay: '2.0s' },
+        { left: '86%', top: 310, rotate: -14, delay: '0.8s' },
+        { left: '22%', top: 430, rotate: -8, delay: '1.6s' },
+        { left: '78%', top: 420, rotate: 12, delay: '2.5s' }
+      ];
+
+      diamondPositions.forEach((pos) => {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 60 52');
+        svg.setAttribute('class', 'partd-star-diamond');
+        svg.style.left = pos.left;
+        svg.style.top = `${pos.top}px`;
+        svg.style.transform = `rotate(${pos.rotate}deg)`;
+        svg.style.animationDelay = pos.delay;
+
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', '15,6 45,6 55,22 30,46 5,22');
+        poly.setAttribute('fill', '#0d2c7a');
+        poly.setAttribute('stroke', '#bae6fd');
+        poly.setAttribute('stroke-width', '3.8');
+        poly.setAttribute('stroke-linejoin', 'round');
+
+        const p1 = document.createElementNS(svgNS, 'path');
+        p1.setAttribute('d', 'M38 14 H19 L14 23 H35 L27 32 H17');
+        p1.setAttribute('stroke', '#ffffff');
+        p1.setAttribute('stroke-width', '3.4');
+        p1.setAttribute('stroke-linecap', 'round');
+        p1.setAttribute('stroke-linejoin', 'round');
+
+        const p2 = document.createElementNS(svgNS, 'path');
+        p2.setAttribute('d', 'M43 14 L50 23 L30 41 L22 33');
+        p2.setAttribute('stroke', '#7dd3fc');
+        p2.setAttribute('stroke-width', '3.4');
+        p2.setAttribute('stroke-linecap', 'round');
+        p2.setAttribute('stroke-linejoin', 'round');
+
+        svg.appendChild(poly);
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        partDStarfield.appendChild(svg);
+      });
+    }
+
+    function resetPartDModal() {
+      if (partDGenerateTimer) {
+        clearTimeout(partDGenerateTimer);
+        partDGenerateTimer = null;
+      }
+      partDFormStage.reset();
+      partDFormStage.style.display = 'block';
+      partDGeneratingStage.classList.remove('is-active');
+      partDResultStage.classList.remove('is-active');
+    }
+
+    function openPartDModal() {
+      populatePartDStarfield();
+      resetPartDModal();
+      partDModal.classList.add('is-open');
+    }
+
+    function closePartDModal() {
+      partDModal.classList.remove('is-open');
+      if (partDGenerateTimer) {
+        clearTimeout(partDGenerateTimer);
+        partDGenerateTimer = null;
+      }
+    }
+
+    openPartDModalBtn.addEventListener('click', openPartDModal);
+    closePartDModalBtn.addEventListener('click', closePartDModal);
+
+    partDModal.addEventListener('click', (e) => {
+      if (e.target === partDModal) {
+        closePartDModal();
+      }
+    });
+
+    partDFormStage.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const placeName = document.getElementById('memPlaceName').value.trim();
+      const eventDate = document.getElementById('memDate').value.trim();
+      const summaryParts = [placeName, eventDate].filter(Boolean);
+
+      if (summaryParts.length > 0) {
+        emergedSummaryBadge.textContent = `✦ ${summaryParts.join(' · ')}`;
+        emergedSummaryBadge.style.display = 'inline-block';
+      } else {
+        emergedSummaryBadge.style.display = 'none';
+      }
+
+      triggerStarlightFlash(() => {
+        partDFormStage.style.display = 'none';
+        partDResultStage.classList.remove('is-active');
+        partDGeneratingStage.classList.add('is-active');
+      }, 760);
+
+      partDGenerateTimer = setTimeout(() => {
+        partDGeneratingStage.classList.remove('is-active');
+        partDResultStage.classList.add('is-active');
+      }, 2750);
+    });
+
+    /* ==================== 6. 滑鼠靠近娃娃／按鈕舞台輕柔互動 ==================== */
+    window.addEventListener('mousemove', (e) => {
+      targetMouse.x = e.clientX;
+      targetMouse.y = e.clientY;
+
+      if (partB.classList.contains('is-visible')) {
+        const rect = dollMapBtn.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+        if (dist < 190) {
+          dollMapBtn.classList.add('is-excited');
+        } else {
+          dollMapBtn.classList.remove('is-excited');
+        }
+      }
+
+      if (partC.classList.contains('is-visible')) {
+        const rect = openFandomVoicesBtn.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+        if (dist < 240) {
+          openFandomVoicesBtn.classList.add('is-excited');
+        } else {
+          openFandomVoicesBtn.classList.remove('is-excited');
+        }
+      }
+    });
+
+    /* ==================== 7. Canvas 背景動畫（星光波浪 <-> 星塵座標平滑過渡） ==================== */
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    const bottomCityscape = document.getElementById('bottomCityscape');
+
+    let width, height;
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let targetMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let time = 0;
+    let stardustBlend = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      syncRowHeights();
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        targetMouse.x = e.touches[0].clientX;
+        targetMouse.y = e.touches[0].clientY;
+      }
+    });
+
+    const topStars = [];
+    const totalTopStars = 72;
+
+    for (let i = 0; i < totalTopStars; i++) {
+      const isDiamondLogo = i % 5 === 0;
+      topStars.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * (window.innerHeight * 0.48),
+        size: isDiamondLogo ? Math.random() * 6 + 9 : Math.random() * 1.9 + 0.65,
+        speedY: Math.random() * 0.16 + 0.04,
+        alpha: isDiamondLogo ? Math.random() * 0.3 + 0.48 : Math.random() * 0.6 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        isDiamondLogo,
+        tilt: (Math.random() - 0.5) * 0.25
+      });
+    }
+
+    function drawDiamondSJLogo(cx, cy, size, alpha, tilt) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.globalAlpha = alpha;
+
+      const w = size * 1.15;
+      const h = size;
+
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.32, -h * 0.5);
+      ctx.lineTo(w * 0.32, -h * 0.5);
+      ctx.lineTo(w * 0.52, -h * 0.05);
+      ctx.lineTo(0, h * 0.52);
+      ctx.lineTo(-w * 0.52, -h * 0.05);
+      ctx.closePath();
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = Math.max(1, size * 0.11);
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#38bdf8';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, -h * 0.26);
+      ctx.lineTo(-w * 0.22, -h * 0.26);
+      ctx.lineTo(-w * 0.30, -h * 0.04);
+      ctx.lineTo(w * 0.08, -h * 0.04);
+      ctx.lineTo(-w * 0.04, h * 0.16);
+      ctx.lineTo(-w * 0.22, h * 0.16);
+
+      ctx.moveTo(w * 0.22, -h * 0.26);
+      ctx.lineTo(w * 0.35, -h * 0.02);
+      ctx.lineTo(0, h * 0.36);
+      ctx.lineTo(-w * 0.14, h * 0.20);
+
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = Math.max(0.95, size * 0.095);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    const dotWaveBands = [
+      { yRatio: 0.52, amp: 42, freq: 0.0042, speed: 0.016, count: 230, spreadY: 36, color: '147, 197, 253' },
+      { yRatio: 0.58, amp: 52, freq: 0.0052, speed: -0.013, count: 260, spreadY: 44, color: '56, 189, 248' },
+      { yRatio: 0.64, amp: 40, freq: 0.0065, speed: 0.020, count: 250, spreadY: 38, color: '186, 230, 253' },
+      { yRatio: 0.70, amp: 48, freq: 0.0038, speed: -0.015, count: 240, spreadY: 42, color: '96, 165, 250' },
+      { yRatio: 0.76, amp: 36, freq: 0.0058, speed: 0.018, count: 220, spreadY: 34, color: '125, 211, 252' }
+    ];
+
+    const waveDots = [];
+    dotWaveBands.forEach((band, bandIdx) => {
+      for (let i = 0; i < band.count; i++) {
+        waveDots.push({
+          bandIdx,
+          u: i / band.count,
+          scatterY: Math.random(),
+          offsetSeed: Math.random() * Math.PI * 2,
+          verticalOffset: (Math.random() - 0.5) * band.spreadY,
+          radius: Math.random() * 1.9 + 0.55,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 2.5 + 1.2
+        });
+      }
+    });
+
+    function getWaveY(band, bandIdx, x, mouseX, ny, nx) {
+      const baseY = height * band.yRatio + ny * (18 + bandIdx * 6);
+      const dist = Math.abs(x - mouseX);
+      const mouseBoost = Math.max(0, 1 - dist / 350) * 36;
+
+      return (
+        baseY +
+        Math.sin(x * band.freq + time * band.speed * 60 + nx * 1.8) * (band.amp + mouseBoost) +
+        Math.cos(x * (band.freq * 1.9) - time * 0.85 + bandIdx) * 11
+      );
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      const targetBlend = waveMood === 'stardust' ? 1 : 0;
+      stardustBlend += (targetBlend - stardustBlend) * 0.05;
+
+      mouse.x += (targetMouse.x - mouse.x) * 0.06;
+      mouse.y += (targetMouse.y - mouse.y) * 0.06;
+
+      const nx = (mouse.x / width - 0.5) * 2;
+      const ny = (mouse.y / height - 0.5) * 2;
+
+      bottomCityscape.style.transform = `translateX(${-nx * 12}px)`;
+
+      topStars.forEach((s) => {
+        s.y -= s.speedY * (1 - stardustBlend * 0.45);
+        if (s.y < 14) {
+          s.y = height * 0.46;
+          s.x = Math.random() * width;
+        }
+
+        const baseTwinkle = Math.max(0.15, Math.min(0.95, s.alpha + Math.sin(time * 2.2 + s.phase) * 0.22));
+        const twinkle = baseTwinkle * (1 - stardustBlend * 0.35);
+        const px = s.x + nx * (s.isDiamondLogo ? 16 : 10);
+        const py = s.y + ny * (s.isDiamondLogo ? 10 : 7);
+
+        if (s.isDiamondLogo) {
+          drawDiamondSJLogo(px, py, s.size, twinkle, s.tilt);
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${twinkle})`;
+          ctx.fill();
+        }
+      });
+
+      waveDots.forEach((dot) => {
+        const band = dotWaveBands[dot.bandIdx];
+        const speedScale = 1 - stardustBlend * 0.72;
+        const driftX = ((dot.u * width + time * band.speed * 260 * speedScale) % width + width) % width;
+        const centerY = getWaveY(band, dot.bandIdx, driftX, mouse.x, ny, nx);
+
+        const localRipple = Math.sin(time * 2.4 + dot.offsetSeed + driftX * 0.01) * 7.5 * (1 - stardustBlend * 0.65);
+        const waveY = centerY + dot.verticalOffset + localRipple;
+        const dustY = dot.scatterY * height + Math.sin(time * 0.9 + dot.phase) * 14;
+        const y = waveY * (1 - stardustBlend) + dustY * stardustBlend;
+
+        const distToMouse = Math.hypot(driftX - mouse.x, y - mouse.y);
+        const glowFactor = Math.max(0, 1 - distToMouse / 230);
+
+        const rawAlpha = Math.min(
+          0.98,
+          0.35 + 0.35 * Math.sin(time * dot.twinkleSpeed + dot.phase) + glowFactor * 0.45
+        );
+        const alpha = rawAlpha * (1 - stardustBlend * 0.42);
+        const r = dot.radius + glowFactor * 1.4 * (1 - stardustBlend * 0.4);
+
+        ctx.beginPath();
+        ctx.arc(driftX, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${band.color}, ${Math.max(0.12, alpha)})`;
+
+        if (glowFactor > 0.25 || dot.radius > 1.85) {
+          ctx.shadowBlur = (8 + glowFactor * 10) * (1 - stardustBlend * 0.45);
+          ctx.shadowColor = '#38bdf8';
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      time += 0.015;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

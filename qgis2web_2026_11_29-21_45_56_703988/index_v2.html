@@ -1,0 +1,2316 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/MarkerCluster.css">
+        <link rel="stylesheet" href="css/MarkerCluster.Default.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="./custom_code/custom.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            background: #ffffff;
+        }
+        .leaflet-container {
+            background: #ffffff;
+        }
+
+        /* Override marker-cluster colours to stay within blue family */
+        .marker-cluster-small { background-color: rgba(22, 25, 189, 0.55); }
+        .marker-cluster-small div { background-color: rgba(22, 25, 189, 0.85); }
+        .marker-cluster-medium { background-color: rgba(42, 127, 201, 0.55); }
+        .marker-cluster-medium div { background-color: rgba(42, 127, 201, 0.85); }
+        .marker-cluster-large { background-color: rgba(121, 198, 234, 0.55); }
+        .marker-cluster-large div { background-color: rgba(121, 198, 234, 0.85); }
+        .marker-cluster div {
+            color: #ffffff;
+            font-weight: bold;
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            text-shadow: none;
+        }
+
+        /* ---------- Filter Panel ---------- */
+        .filter-panel {
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+            width: 268px;
+            max-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #1f2933;
+        }
+        .filter-panel__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: #0016a0;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+            flex: 0 0 auto;
+        }
+        .filter-panel__title {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.02em;
+        }
+        .filter-panel__toggle {
+            font-size: 12px;
+            line-height: 1;
+            transition: transform 0.2s ease;
+        }
+        .filter-panel.is-collapsed .filter-panel__toggle {
+            transform: rotate(-90deg);
+        }
+        .filter-panel.is-collapsed .filter-panel__body,
+        .filter-panel.is-collapsed .filter-panel__footer {
+            display: none;
+        }
+        .filter-panel__body {
+            padding: 6px 0 2px 0;
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+        .filter-panel__count {
+            font-size: 11px;
+            padding: 6px 12px 8px 12px;
+            color: #52606d;
+            border-bottom: 1px solid #e4e7eb;
+            background: #f9fafb;
+        }
+        .filter-panel__count strong {
+            color: #0016a0;
+        }
+        .filter-group {
+            border-bottom: 1px solid #eef1f4;
+        }
+        .filter-group:last-child {
+            border-bottom: none;
+        }
+        .filter-group__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .filter-group__head:hover {
+            background: #f4f6f8;
+        }
+        .filter-group__label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1f2933;
+        }
+        .filter-group__badge {
+            display: none;
+            font-size: 10px;
+            font-weight: bold;
+            color: #ffffff;
+            background: #0016a0;
+            border-radius: 8px;
+            padding: 1px 6px;
+            margin-left: 6px;
+        }
+        .filter-group.has-selection .filter-group__badge {
+            display: inline-block;
+        }
+        .filter-group__arrow {
+            font-size: 10px;
+            color: #7b8794;
+            transition: transform 0.2s ease;
+        }
+        .filter-group.is-open .filter-group__arrow {
+            transform: rotate(180deg);
+        }
+        .filter-group__options {
+            display: none;
+            padding: 2px 12px 10px 12px;
+        }
+        .filter-group.is-open .filter-group__options {
+            display: block;
+        }
+        .filter-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 3px 0;
+            font-size: 12px;
+            color: #323f4b;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+        .filter-option:hover {
+            color: #0016a0;
+        }
+        .filter-option input {
+            margin: 2px 0 0 0;
+            accent-color: #0016a0;
+            cursor: pointer;
+            flex: 0 0 auto;
+        }
+        .filter-option__text {
+            word-break: break-word;
+        }
+        .filter-option__value {
+            color: #9aa5b1;
+            font-size: 11px;
+        }
+        .filter-group__actions {
+            display: flex;
+            gap: 8px;
+            padding: 2px 0 6px 0;
+        }
+        .filter-link {
+            font-size: 11px;
+            color: #0016a0;
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+        }
+        .filter-link:hover {
+            color: #000d63;
+        }
+        .filter-panel__footer {
+            flex: 0 0 auto;
+            padding: 9px 12px;
+            border-top: 1px solid #e4e7eb;
+            background: #f9fafb;
+            display: flex;
+            gap: 8px;
+        }
+        .filter-btn {
+            flex: 1 1 auto;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 7px 10px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .filter-btn--primary {
+            background: #0016a0;
+            color: #ffffff;
+        }
+        .filter-btn--primary:hover {
+            background: #000d63;
+        }
+        .filter-btn--ghost {
+            background: #ffffff;
+            color: #323f4b;
+            border-color: #cbd2d9;
+        }
+        .filter-btn--ghost:hover {
+            background: #eef1f4;
+        }
+        .filter-empty {
+            font-size: 11px;
+            color: #9aa5b1;
+            padding: 4px 0;
+        }
+
+        /* ---------- Popup polish ---------- */
+        /* One fixed size for every popup so nothing looks cramped or mismatched */
+        .popup-standard .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.28);
+        }
+        .popup-standard .leaflet-popup-content {
+            width: 520px !important;
+            max-width: 520px !important;
+            min-width: 520px !important;
+            margin: 14px 18px 14px 18px;
+            max-height: 66vh;
+            overflow-y: auto;
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #1f2933;
+        }
+        .popup-standard .leaflet-popup-content table {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .leaflet-popup-content table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .leaflet-popup-content th {
+            vertical-align: top;
+            text-align: left;
+            padding: 2px 12px 2px 0;
+            white-space: normal;
+            width: 34%;
+            font-weight: bold;
+            color: #334155;
+        }
+        .leaflet-popup-content td {
+            vertical-align: top;
+            padding: 2px 0;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        .popup-standard .leaflet-popup-content th,
+        .popup-standard .leaflet-popup-content td {
+            padding: 4px 12px 4px 0;
+        }
+        .popup-standard .leaflet-popup-content tr > td[colspan="2"] {
+            padding-right: 0;
+        }
+        .popup-location-block td {
+            padding-bottom: 4px;
+        }
+        .popup-divider td {
+            border-top: 1px solid #dde2e7;
+            padding-top: 8px !important;
+        }
+        .popup-category {
+            font-size: 11px;
+            color: #52606d;
+            padding-bottom: 8px;
+        }
+        .popup-category__dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: baseline;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.25);
+        }
+        /* photos fill the widened popup nicely and never overflow */
+        .popup-standard .leaflet-popup-content img {
+            max-height: 46vh;
+            object-fit: contain;
+            background: #f4f6f8;
+        }
+        .popup-photo-cell {
+            padding-top: 6px !important;
+        }
+        .popup-photo-cell strong {
+            display: inline-block;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+        .popup-yt-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+            background: #f9fafb;
+            color: #0016a0 !important;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .popup-yt-link:hover {
+            background: #eef2ff;
+            border-color: #9bb0f0;
+        }
+        .popup-yt-url {
+            margin: 4px 0 0 0;
+            font-size: 10px;
+            word-break: break-all;
+            color: #7b8794;
+        }
+        /* On smaller screens the popup scales down but stays uniform */
+        @media (max-width: 720px) {
+            .popup-standard .leaflet-popup-content {
+                width: 78vw !important;
+                max-width: 78vw !important;
+                min-width: 78vw !important;
+                margin: 12px 14px;
+            }
+        }
+        .filter-count-inline {
+            font-weight: normal;
+            color: #9aa5b1;
+            font-size: 11px;
+        }
+
+        /* ---------- Colour Legend Panel ---------- */
+        .legend-panel {
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+            width: 236px;
+            max-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #1f2933;
+        }
+        .legend-panel__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            background: #0016a0;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+            flex: 0 0 auto;
+        }
+        .legend-panel__title {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.02em;
+        }
+        .legend-panel__toggle {
+            font-size: 12px;
+            line-height: 1;
+            transition: transform 0.2s ease;
+        }
+        .legend-panel.is-collapsed .legend-panel__toggle {
+            transform: rotate(-90deg);
+        }
+        .legend-panel.is-collapsed .legend-panel__body {
+            display: none;
+        }
+        .legend-panel__body {
+            padding: 7px 12px 9px 12px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+        .legend-section {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #7b8794;
+            font-weight: bold;
+            margin: 8px 0 4px 0;
+        }
+        .legend-section:first-child {
+            margin-top: 0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 0;
+            font-size: 11.5px;
+            color: #323f4b;
+            line-height: 1.3;
+        }
+        .legend-item.is-off {
+            opacity: 0.38;
+        }
+        .legend-item__swatch {
+            flex: 0 0 auto;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.32);
+        }
+        .legend-item__label {
+            flex: 1 1 auto;
+            word-break: break-word;
+        }
+        .legend-item__count {
+            flex: 0 0 auto;
+            font-size: 10px;
+            color: #9aa5b1;
+            min-width: 14px;
+            text-align: right;
+        }
+        .legend-item--clickable {
+            cursor: pointer;
+        }
+        .legend-item--clickable:hover .legend-item__label {
+            color: #0016a0;
+        }
+        .legend-note {
+            font-size: 10px;
+            color: #9aa5b1;
+            margin-top: 7px;
+            padding-top: 6px;
+            border-top: 1px solid #eef1f4;
+            line-height: 1.35;
+        }
+
+        /* ---------- Side Panel Tabs (Filters / Trails) ---------- */
+        .side-panel {
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+            width: 296px;
+            max-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #1f2933;
+        }
+        .side-panel__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: #0016a0;
+            color: #ffffff;
+            flex: 0 0 auto;
+        }
+        .side-panel__title {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.02em;
+        }
+        .side-tabs {
+            display: flex;
+            background: #f4f6f8;
+            border-bottom: 1px solid #e4e7eb;
+            flex: 0 0 auto;
+        }
+        .side-tab {
+            flex: 1 1 50%;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 9px 8px;
+            border: none;
+            background: transparent;
+            color: #52606d;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .side-tab:hover {
+            color: #0016a0;
+            background: #eef1f4;
+        }
+        .side-tab.is-active {
+            color: #0016a0;
+            background: #ffffff;
+            border-bottom-color: #0016a0;
+        }
+        .side-tab__badge {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: bold;
+            color: #ffffff;
+            background: #0016a0;
+            border-radius: 8px;
+            padding: 1px 5px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .side-tab__badge.is-off {
+            background: #9aa5b1;
+        }
+        .side-body {
+            flex: 1 1 auto;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-tab-panel {
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+        .side-tab-panel.is-active {
+            display: flex;
+        }
+
+        /* ---------- Trails Panel ---------- */
+        .trails-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+        .trails-list {
+            overflow-y: auto;
+            padding: 10px 12px 12px 12px;
+            flex: 1 1 auto;
+        }
+        .trail-card {
+            border: 1px solid #e4e7eb;
+            border-radius: 6px;
+            padding: 11px 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+            border-left: 4px solid #0016a0;
+        }
+        .trail-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            border-color: #cbd2d9;
+        }
+        .trail-card__title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0016a0;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .trail-card__meta {
+            font-size: 11px;
+            color: #7b8794;
+            margin-bottom: 5px;
+        }
+        .trail-card__desc {
+            font-size: 11.5px;
+            color: #52606d;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .trail-detail {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+        .trail-detail__header {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e4e7eb;
+            background: #f9fafb;
+            flex: 0 0 auto;
+        }
+        .trail-detail__back {
+            font-size: 11px;
+            color: #0016a0;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            margin-bottom: 6px;
+        }
+        .trail-detail__back:hover {
+            text-decoration: underline;
+        }
+        .trail-detail__title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1f2933;
+            margin-bottom: 4px;
+        }
+        .trail-detail__desc {
+            font-size: 11.5px;
+            color: #52606d;
+            line-height: 1.4;
+            max-height: 72px;
+            overflow-y: auto;
+        }
+        .trail-stops {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+        .trail-stop-item {
+            display: flex;
+            gap: 8px;
+            padding: 7px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #323f4b;
+            border-left: 3px solid transparent;
+        }
+        .trail-stop-item:hover {
+            background: #f4f6f8;
+        }
+        .trail-stop-item.is-current {
+            background: #eef4ff;
+            border-left-color: #0016a0;
+        }
+        .trail-stop-item__num {
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0016a0;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .trail-stop-item__text {
+            flex: 1 1 auto;
+            line-height: 1.35;
+        }
+        .trail-stop-item__loc {
+            color: #7b8794;
+            font-size: 10.5px;
+        }
+        .trail-current {
+            border-top: 1px solid #e4e7eb;
+            padding: 12px;
+            background: #ffffff;
+            flex: 0 0 auto;
+            max-height: 42vh;
+            overflow-y: auto;
+        }
+        .trail-current__label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #7b8794;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .trail-current__title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0016a0;
+            margin-bottom: 6px;
+        }
+        .trail-current__info {
+            font-size: 11.5px;
+            color: #323f4b;
+            line-height: 1.45;
+        }
+        .trail-current__info p {
+            margin: 2px 0;
+        }
+        .trail-current__photos {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .trail-current__photos img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #eef1f4;
+        }
+        .trail-nav {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            border-top: 1px solid #e4e7eb;
+            background: #f9fafb;
+            flex: 0 0 auto;
+        }
+        .trail-nav__btn {
+            flex: 1 1 auto;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 7px 8px;
+            border-radius: 4px;
+            border: 1px solid #cbd2d9;
+            background: #ffffff;
+            color: #323f4b;
+            cursor: pointer;
+        }
+        .trail-nav__btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .trail-nav__btn:hover:not(:disabled) {
+            background: #eef1f4;
+            border-color: #9aa5b1;
+        }
+        .trail-actions {
+            padding: 10px 12px;
+            border-top: 1px solid #e4e7eb;
+            background: #f9fafb;
+            flex: 0 0 auto;
+        }
+        .trail-btn {
+            width: 100%;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .trail-btn--primary {
+            background: #0016a0;
+            color: #ffffff;
+        }
+        .trail-btn--primary:hover {
+            background: #000d63;
+        }
+        .trail-btn--ghost {
+            background: #ffffff;
+            color: #323f4b;
+            border-color: #cbd2d9;
+        }
+        .trail-btn--ghost:hover {
+            background: #eef1f4;
+        }
+
+        /* ---------- Trail map markers & polyline ---------- */
+        .trail-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+        .trail-marker__pin {
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+            border: 2px solid #ffffff;
+        }
+        .trail-marker__num {
+            transform: rotate(45deg);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: bold;
+            font-family: 'Futura', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        .trail-polyline {
+            stroke-dasharray: 8, 8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.85;
+        }
+        .trail-hint {
+            font-size: 10px;
+            color: #9aa5b1;
+            padding: 8px 12px;
+            line-height: 1.35;
+        }
+        </style>
+        <title>Event Map — Filterable View</title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet.markercluster.js"></script>
+        <script src="data/Event_Map_0.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:20, minZoom:3
+        }).fitBounds([[22.16860386759479,113.90976390126748],[22.456391606519304,114.32432396062963]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+
+        /* =====================================================================
+           FIELD LABEL HELPER
+           Strips underscores from DISPLAY labels only. The raw GeoJSON keys
+           (e.g. "Event_Name") are never touched, so data access keeps working.
+           ===================================================================== */
+        function label(key) {
+            return String(key).replace(/_/g, ' ');
+        }
+
+        /* =====================================================================
+           VALUE HELPERS
+           ===================================================================== */
+        function cleanText(v) {
+            if (v === null || v === undefined) return '';
+            var s = String(v).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+            return s;
+        }
+        function esc(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        // Year arrives as float (2008.0) -> render as "2008"
+        function formatYear(v) {
+            if (v === null || v === undefined || v === '') return '';
+            var n = Number(v);
+            if (!isNaN(n)) return String(Math.round(n));
+            return cleanText(v);
+        }
+        // Location name: "Name_En (Name_Zh)"; fall back gracefully to avoid " / "
+        function locationName(props) {
+            var zh = cleanText(props['Name_Zh']);
+            var en = cleanText(props['Name_En']);
+            if (zh && en) return en + ' (' + zh + ')';
+            if (en) return en;
+            if (zh) return zh;
+            return '';
+        }
+        // Splits semicolon-separated multi-value fields (e.g. Ritual_Tag)
+        function splitMulti(v) {
+            var s = cleanText(v);
+            if (!s) return [];
+            var parts = s.split(/[;；]/);
+            var out = [];
+            for (var i = 0; i < parts.length; i++) {
+                var p = cleanText(parts[i]);
+                if (p) out.push(p);
+            }
+            return out;
+        }
+
+        /* ---- Photo / YouTube helpers ---- */
+        function isYouTubeUrl(v) {
+            if (v === null || v === undefined) return false;
+            var s = String(v).trim().toLowerCase();
+            return s.indexOf('youtube.com/') !== -1 || s.indexOf('youtu.be/') !== -1;
+        }
+        function isInstagramUrl(v) {
+            if (v === null || v === undefined) return false;
+            return String(v).trim().toLowerCase().indexOf('instagram.com/') !== -1;
+        }
+        function isRemoteUrl(v) {
+            var s = String(v).trim().toLowerCase();
+            return s.indexOf('http://') === 0 || s.indexOf('https://') === 0;
+        }
+
+        /* qgis2web flattens absolute disk paths into images/<path with _ separators>.
+           Some Photo_Path values in the spreadsheet have no file extension at all
+           (e.g. .../Location_Related_Photo/E016), so we probe the extensions that
+           actually exist in the export. */
+        var PHOTO_EXTENSIONS = ['.jpg', '.JPG', '.jpeg', '.JPEG', '.png', '.PNG', '.webp', '.WEBP', '.gif', '.GIF'];
+
+        function photoBasename(v) {
+            var s = String(v).trim();
+            // Split on the photo folder name, which may be followed by "/" or by "." (spreadsheet typo)
+            var m = s.match(/Location_Related_Photo[\/\\\.]*(.+)$/i);
+            if (m && m[1]) {
+                s = m[1];
+            } else {
+                s = s.replace(/^.*[\/\\]/, '');
+            }
+            // Drop any remaining directory segments
+            s = s.replace(/^.*[\/\\]/, '');
+            return s.trim();
+        }
+
+        /* Build the list of candidate src values for one Photo_Path value. */
+        function photoSrcCandidates(rawValue) {
+            var v = String(rawValue).trim();
+            if (!v) return [];
+            if (isRemoteUrl(v)) return [v];
+
+            var out = [];
+            var base = photoBasename(v);
+            // repair a known spreadsheet typo such as "E057_)2.JPG" -> "E057_02.JPG"
+            base = base.replace(/_\)(\d)/, '_0$1');
+            var stripped = v.replace(/[\\/:]/g, '_').replace(/_\)(\d)/g, '_0$1');
+            var hasExt = /\.[A-Za-z0-9]{2,5}$/.test(base);
+
+            function push(name) {
+                var p = 'images/' + name;
+                if (out.indexOf(p) === -1) out.push(p);
+            }
+
+            if (hasExt) {
+                push(base);
+                // also try case variants of the extension (Windows exports often mix case)
+                var dot = base.lastIndexOf('.');
+                var stem = base.slice(0, dot);
+                var ext = base.slice(dot);
+                var lower = ext.toLowerCase();
+                if (ext !== lower) push(stem + lower);
+                if (ext !== ext.toUpperCase()) push(stem + ext.toUpperCase());
+            } else {
+                for (var i = 0; i < PHOTO_EXTENSIONS.length; i++) push(base + PHOTO_EXTENSIONS[i]);
+            }
+
+            // Fall back to the raw flattened form if the friendly name misses
+            var strippedHasExt = /\.[A-Za-z0-9]{2,5}$/.test(stripped);
+            if (strippedHasExt) {
+                if (out.indexOf('images/' + stripped) === -1) out.push('images/' + stripped);
+            } else {
+                for (var j = 0; j < PHOTO_EXTENSIONS.length; j++) {
+                    var cand = 'images/' + stripped + PHOTO_EXTENSIONS[j];
+                    if (out.indexOf(cand) === -1) out.push(cand);
+                }
+            }
+
+            // Some rows use a dot instead of a slash before the filename
+            // (e.g. ".../02. QGIS/Location_Related_Photo.E059.jpg"). qgis2web still
+            // flattens it as "..._Location_Related_Photo_E059.jpg", so rebuild that
+            // shape by appending the folder name when the raw path lacks it.
+            var filePart = photoBasename(v).replace(/_\)(\d)/, '_0$1');
+            var extMatch = filePart.match(/\.[A-Za-z0-9]{2,5}$/);
+            var fileStem = extMatch ? filePart.slice(0, filePart.length - extMatch[0].length) : filePart;
+            var needsFolder = !/[\/\\]Location_Related_Photo[\/\\]/i.test(v) &&
+                              !/Location_Related_Photo[\/\\][^\/\\]+$/i.test(v);
+            if (needsFolder) {
+                var dirPart = v.replace(/[^\/\\]*$/, '');
+                // Only separators become "_" — embedded dots like "02. QGIS" stay intact
+                var dirFlat = dirPart.replace(/[\\/:]/g, '_');
+                if (dirFlat.charAt(dirFlat.length - 1) !== '_') dirFlat += '_';
+                for (var m2 = 0; m2 < PHOTO_EXTENSIONS.length; m2++) {
+                    var c2 = 'images/' + dirFlat + 'Location_Related_Photo_' + fileStem + PHOTO_EXTENSIONS[m2];
+                    if (out.indexOf(c2) === -1) out.push(c2);
+                }
+            }
+            return out;
+        }
+
+        /* Resolve one Photo_Path value to a single usable src (or null). */
+        function resolvePhotoSrc(rawValue) {
+            var cands = photoSrcCandidates(rawValue);
+            if (!cands.length) return null;
+            return cands[0];
+        }
+
+        /* Render an <img> whose src walks the candidate list before giving up. */
+        function photoImgTag(rawValue, extraStyle) {
+            var cands = photoSrcCandidates(rawValue);
+            if (!cands.length) return '';
+            var style = extraStyle || 'width:100%;height:auto;display:block;border-radius:4px;';
+            var remaining = cands.slice(1).map(function(c) { return esc(c); });
+            return '<img src="' + esc(cands[0]) + '" loading="lazy" alt="" ' +
+                   'data-alts="' + remaining.join('|') + '" ' +
+                   'style="' + style + '" ' +
+                   'onerror="var a=(this.getAttribute(\'data-alts\')||\'\').split(\'|\').filter(Boolean);' +
+                   'if(a.length){this.setAttribute(\'data-alts\',a.slice(1).join(\'|\'));this.src=a[0];}' +
+                   'else{this.style.display=\'none\';var m=this.getAttribute(\'data-missing\');if(m){var d=this.parentNode.querySelector(\'[data-missing-note]\');if(d){d.style.display=\'block\';}}}" />';
+        }
+        // Returns HTML for a single Photo_Path value (image or YouTube / Instagram link)
+        function renderPhotoHTML(labelText, rawValue) {
+            var v = String(rawValue).trim();
+            if (!v) return '';
+            if (isYouTubeUrl(v)) {
+                return '<a class="popup-yt-link" href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">' +
+                       '&#9658; 觀看 YouTube 影片 ↗</a>' +
+                       '<p class="popup-yt-url">' + esc(v) + '</p>';
+            }
+            if (isInstagramUrl(v)) {
+                return '<a class="popup-yt-link" href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">' +
+                       '&#9658; 查看 Instagram 貼文 ↗</a>' +
+                       '<p class="popup-yt-url">' + esc(v) + '</p>';
+            }
+            return photoImgTag(v, 'width:100%;height:auto;display:block;border-radius:4px;');
+        }
+        // Returns an array of resolved photo URLs / links for the thumbnail gallery
+        function resolvePhotos(props) {
+            var keys = ['Photo_Path1','Photo_Path2','Photo_Path3','Photo_Path4'];
+            var out = [];
+            keys.forEach(function(k) {
+                var v = props[k];
+                if (v === null || v === undefined || String(v).trim() === '') return;
+                var s = String(v).trim();
+                if (isYouTubeUrl(s)) {
+                    out.push({ type: 'youtube', url: s, label: label(k) });
+                } else if (isInstagramUrl(s)) {
+                    out.push({ type: 'instagram', url: s, label: label(k) });
+                } else {
+                    var cands = photoSrcCandidates(s);
+                    if (!cands.length) return;
+                    out.push({ type: 'image', src: cands[0], candidates: cands, label: label(k) });
+                }
+            });
+            return out;
+        }
+
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() { popup.update(); });
+                            img.addEventListener('error', function() {
+                                // Hide broken image icons rather than showing a red X
+                                img.style.display = 'none';
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    video.addEventListener('loadedmetadata', function() { popup.update(); });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var esriImageryLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            opacity: 1.0,
+            attribution: 'Tiles &copy; Esri',
+            minZoom: 1,
+            maxZoom: 19
+        });
+        esriImageryLayer.addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+
+        /* =====================================================================
+           POPUP BUILDER
+           Order: Event Name -> Location Name -> City -> District -> Address
+                  -> remaining event fields -> photos
+           ===================================================================== */
+        function row(key, opts) {
+            opts = opts || {};
+            var v = opts.value !== undefined ? opts.value : null;
+            var cls = opts.className ? ' class="' + opts.className + '"' : '';
+            var idAttr = opts.id ? ' id="' + opts.id + '"' : '';
+            if (v === null || v === undefined || v === '') {
+                return '';
+            }
+            return '<tr' + cls + '><th scope="row">' + esc(label(key)) + '</th>' +
+                   '<td' + idAttr + '>' + v + '</td></tr>';
+        }
+
+        function pop_Event_Map_0(feature, layer) {
+            var p = feature.properties;
+
+            /* --- Headline: Event Name --- */
+            var eventName = cleanText(p['Event_Name']);
+            var catId = categoryOf(p);
+            var cat = SJ_CATEGORY_MAP[catId];
+            var catColor = cat ? cat.color : SJ_DEFAULT_COLOR;
+            var catLabelText = cat ? cat.label : 'Super Junior (group only)';
+            var html = '<table>';
+            html += '<tr><td colspan="2"><strong>' + esc(label('Event_Name')) + '</strong><br />' +
+                    (eventName ? esc(eventName) : '') + '</td></tr>';
+            /* --- Category chip --- */
+            html += '<tr><td colspan="2" class="popup-category">' +
+                    '<span class="popup-category__dot" style="background:' + esc(catColor) + '"></span>' +
+                    esc(catLabelText) + '</td></tr>';
+
+            /* --- Location block directly beneath Event Name --- */
+            var loc = locationName(p);
+            if (loc) {
+                html += '<tr class="popup-location-block"><th scope="row">Location Name</th><td>' + esc(loc) + '</td></tr>';
+            }            html += row('City',     { value: cleanText(p['City'])     ? esc(cleanText(p['City']))     : null });
+            html += row('District', { value: cleanText(p['District']) ? esc(cleanText(p['District'])) : null });
+            html += row('Address',  { value: cleanText(p['Address'])  ? esc(cleanText(p['Address']))  : null });
+
+            /* --- Remaining event information --- */
+            var eventFields = [
+                'Related_Artist',
+                'Related_Subunit',
+                'Related_Member',
+                'Organizer_Type',
+                'Event_Start_Date',
+                'Event_End_Date',
+                'Year',
+                'Primary_Type',
+                'Secondary_Type',
+                'Ritual_Tag'
+            ];
+            var firstEventRow = true;
+            for (var i = 0; i < eventFields.length; i++) {
+                var k = eventFields[i];
+                var raw = p[k];
+                if (raw === null || raw === undefined) continue;
+                var text;
+                if (k === 'Year') {
+                    text = formatYear(raw);
+                } else if (k === 'Ritual_Tag') {
+                    var tags = splitMulti(raw);
+                    text = tags.length ? tags.join(', ') : '';
+                } else {
+                    text = cleanText(raw);
+                }
+                if (!text) continue;
+                var extraCls = firstEventRow ? ' class="popup-divider"' : '';
+                html += '<tr' + extraCls + '><th scope="row">' + esc(label(k)) + '</th><td>' +
+                        esc(text) + '</td></tr>';
+                firstEventRow = false;
+            }
+
+            /* --- Photos --- */
+            /* Each Photo_Path keeps its own row, so a YouTube link and the
+               original photo(s) are always shown together, never one instead
+               of the other. */
+            var photoKeys = ['Photo_Path1', 'Photo_Path2', 'Photo_Path3', 'Photo_Path4'];
+            var photoCount = 0;
+            for (var j = 0; j < photoKeys.length; j++) {
+                var pk = photoKeys[j];
+                var pv = p[pk];
+                if (pv === null || pv === undefined || String(pv).trim() === '') continue;
+                var inner = renderPhotoHTML(label(pk), pv);
+                if (!inner) continue;
+                var divCls = photoCount === 0 ? ' class="popup-divider popup-photo-cell"' : ' class="popup-photo-cell"';
+                html += '<tr' + divCls + '><td colspan="2"><strong>' + esc(label(pk)) +
+                        '</strong><br />' + inner + '</td></tr>';
+                photoCount++;
+            }
+
+            html += '</table>';
+
+            var content = html;
+            layer.on('popupopen', function(e) {
+                // Uniform popup size + keep images from blowing the layout
+                L.DomUtil.addClass(e.popup._container, 'popup-standard');
+                addClassToPopupIfMedia(content, e.popup);
+            });
+            layer.bindPopup(content, {
+                minWidth: 520,
+                maxWidth: 520,
+                maxHeight: 520,
+                autoPanPadding: [24, 24],
+                className: 'popup-standard'
+            });
+        }
+
+        /* =====================================================================
+           CATEGORY COLOUR SYSTEM — 13 Pearl Sapphire Blue tones
+           Priority: Related_Subunit  >  Related_Member  >  Super Junior (group)
+           Category 13 keeps the original default marker colour.
+           ===================================================================== */
+        var SJ_DEFAULT_COLOR = 'rgb(22, 25, 189)';   // original qgis2web blue
+
+        var SJ_CATEGORIES = [
+            // --- 5 subunits ---
+            { id: 'subunit:SUPER JUNIOR-M',          type: 'subunit', value: 'SUPER JUNIOR-M',          color: '#0b1f6f', label: 'Super Junior-M' },
+            { id: 'subunit:SUPER JUNIOR-D&E',        type: 'subunit', value: 'SUPER JUNIOR-D&E',        color: '#1533a8', label: 'Super Junior-D&E' },
+            { id: 'subunit:SUPER JUNIOR-K.R.Y.',     type: 'subunit', value: 'SUPER JUNIOR-K.R.Y.',     color: '#1f6fb5', label: 'Super Junior-K.R.Y.' },
+            { id: 'subunit:SUPER JUNIOR-L.S.S.',     type: 'subunit', value: 'SUPER JUNIOR-L.S.S.',     color: '#3f9bd8', label: 'Super Junior-L.S.S.' },
+            { id: 'subunit:SUPER JUNIOR 83z',        type: 'subunit', value: 'SUPER JUNIOR 83z',        color: '#63b8e8', label: 'Super Junior 83z' },
+            // --- 7 members ---
+            { id: 'member:YESUNG',                   type: 'member',  value: 'YESUNG',                  color: '#0d2f8a', label: 'Yesung' },
+            { id: 'member:KYUHYUN',                  type: 'member',  value: 'KYUHYUN',                 color: '#1b4fbf', label: 'Kyuhyun' },
+            { id: 'member:RYEOWOOK',                 type: 'member',  value: 'RYEOWOOK',                color: '#2a7fc9', label: 'Ryeowook' },
+            { id: 'member:DONGHAE',                  type: 'member',  value: 'DONGHAE',                 color: '#4aa9dd', label: 'Donghae' },
+            { id: 'member:EUNHYUK',                  type: 'member',  value: 'EUNHYUK',                 color: '#79c6ea', label: 'Eunhyuk' },
+            { id: 'member:SIWON',                    type: 'member',  value: 'SIWON',                   color: '#9dd8f2', label: 'Siwon' },
+            { id: 'member:HEECHUL',                  type: 'member',  value: 'HEECHUL',                 color: '#c2e8f8', label: 'Heechul' },
+            // --- 13th: entire group only ---
+            { id: 'group:SUPER JUNIOR',              type: 'group',   value: null,                      color: SJ_DEFAULT_COLOR, label: 'Super Junior (group only)' }
+        ];
+
+        var SJ_CATEGORY_MAP = {};
+        SJ_CATEGORIES.forEach(function(c) { SJ_CATEGORY_MAP[c.id] = c; });
+
+        // Resolves a feature to its category id, honouring the priority order.
+        function categoryOf(props) {
+            var sub = cleanText(props['Related_Subunit']);
+            var mem = cleanText(props['Related_Member']);
+            if (sub) {
+                var sid = 'subunit:' + sub;
+                if (SJ_CATEGORY_MAP[sid]) return sid;
+            }
+            if (mem) {
+                var mid = 'member:' + mem;
+                if (SJ_CATEGORY_MAP[mid]) return mid;
+            }
+            // Any subunit/member value not in the 12 known categories would
+            // still be shown, but falls back to the group colour.
+            if (sub) {
+                // Re-use a deterministic tone for unknown subunits/members
+                var unk = 'extra:' + sub;
+                if (!SJ_CATEGORY_MAP[unk]) {
+                    SJ_CATEGORY_MAP[unk] = {
+                        id: unk, type: 'subunit', value: sub,
+                        color: '#38a3d1', label: sub
+                    };
+                }
+                return unk;
+            }
+            if (mem) {
+                var unkm = 'extra:' + mem;
+                if (!SJ_CATEGORY_MAP[unkm]) {
+                    SJ_CATEGORY_MAP[unkm] = {
+                        id: unkm, type: 'member', value: mem,
+                        color: '#89cdea', label: mem
+                    };
+                }
+                return unkm;
+            }
+            return 'group:SUPER JUNIOR';
+        }
+
+        // Returns the hex colour for a feature.
+        function colorOf(props) {
+            var id = categoryOf(props);
+            var cat = SJ_CATEGORY_MAP[id];
+            return cat ? cat.color : SJ_DEFAULT_COLOR;
+        }
+
+        /* =====================================================================
+           THEMATIC TRAILS DATA
+           Edit/expand this array to add new guided routes.
+           Each stop references an Event_Id from the GeoJSON layer.
+           ===================================================================== */
+        var trailsData = [
+            {
+                id: 'trail-hkisland-pilgrimage',
+                title: '跟著 Super Junior 打卡：港島區巡禮',
+                description: '沿著 Yesung 與 Kyuhyun 的香港 V-log 足跡，由中環街市與半山扶手電梯出發，穿過嘉咸街壁畫與砵甸乍街石板街，再繞行中環蘇豪的食肆與小店。路線集中於港島中環一帶，呈現偶像文化如何滲入城市日常空間，讓朝聖、重走與合照成為粉絲建構集體記憶的儀式。',
+                color: '#2a7fc9',
+                // Order: old #11, #12, #10, #3, #4, #7, #5, #6, #1, #2
+                stopIds: ['E032','E033','E031','E015','E016','E021','E017','E018','E012','E013']
+            },
+            {
+                id: 'trail-20th-anniversary',
+                title: 'SUPER JUNIOR 20th Anniversary 朝聖之路',
+                description: '為慶祝 SUPER JUNIOR 出道二十週年而規劃的應援巡禮，從深水埗 Slash Coffee and Bar 出發，途經尖沙咀海旁的 Sea You Lounge 與中環 PMQ 的韓國文化院，最後抵達銅鑼灣時代廣場的巨型廣告牌。這條路線展示粉絲如何以咖啡廳、展覽與戶外廣告，在城市中拼貼出一幅跨越港九的紀念地圖。',
+                color: '#1533a8',
+                stopIds: ['E046','E045','E044','E047']
+            },
+            {
+                id: 'trail-ryeowook-dive-to-blue',
+                title: "Let's DIVE TO BLUE with RYEOWOOK",
+                description: '追隨 RYEOWOOK 首個個人演唱會《DIVE TO BLUE》的足跡，由旺角 MOCO 的 Mountain Coffee 應援開始，走到朗豪坊附近的廣告牌，再前往麥花臣場館的演出場地，最後在尖東帝苑酒店 Sabatini 意大利餐廳作結。路線濃縮於旺角與尖沙咀之間，呈現單飛成員如何以小型場館與日常空間建立親密的粉絲連結。',
+                color: '#4aa9dd',
+                stopIds: ['E057','E058','E064','E061']
+            }
+        ];
+
+        // Resolve a trail's stops to actual GeoJSON feature objects.
+        function resolveTrailStops(trail) {
+            var stops = [];
+            var lookup = {};
+            json_Event_Map_0.features.forEach(function(f) {
+                lookup[f.properties.Event_Id] = f;
+            });
+            trail.stopIds.forEach(function(id) {
+                if (lookup[id]) {
+                    stops.push(lookup[id]);
+                } else {
+                    // Helps when editing trailsData: typos surface in the console
+                    console.warn('[Trails] Unknown Event_Id "' + id + '" in trail "' + trail.id + '"');
+                }
+            });
+            return stops;
+        }
+
+        function style_Event_Map_0_0(feature) {
+            return {
+                pane: 'pane_Event_Map_0',
+                radius: 8.0,
+                opacity: 1,
+                color: 'rgba(255,255,255,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: colorOf(feature.properties),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Event_Map_0');
+        map.getPane('pane_Event_Map_0').style.zIndex = 400;
+        map.getPane('pane_Event_Map_0').style['mix-blend-mode'] = 'normal';
+        var layer_Event_Map_0 = new L.geoJson(json_Event_Map_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Event_Map_0',
+            layerName: 'layer_Event_Map_0',
+            pane: 'pane_Event_Map_0',
+            onEachFeature: pop_Event_Map_0,
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, style_Event_Map_0_0(feature));
+            },
+        });
+        var cluster_Event_Map_0 = new L.MarkerClusterGroup({showCoverageOnHover: false,
+            spiderfyDistanceMultiplier: 2});
+        cluster_Event_Map_0.addLayer(layer_Event_Map_0);
+
+        bounds_group.addLayer(layer_Event_Map_0);
+        cluster_Event_Map_0.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_Event_Map_0.eachLayer(function(layer) {
+            layer.bindTooltip((layer.feature.properties['Name_En'] !== null ? String('<div style="color: #0016a0; font-size: 8pt; font-weight: bold; font-family: \'Futura\', sans-serif;">' + layer.feature.properties['Name_En']).replace(/\\n/g, '<br>') + '</div>' : ''), {permanent: true, offset: [-0, -16], className: 'css_Event_Map_0'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_Event_Map_0]);
+        map.on("zoomend", function(){
+            resetLabels([layer_Event_Map_0]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_Event_Map_0]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_Event_Map_0]);
+        });
+
+        /* =====================================================================
+           MAP FILTER PANEL
+           8 facets, multi-select per facet, AND across facets,
+           OR within a facet (Ritual_Tag = "contains any selected tag").
+           ===================================================================== */
+        (function initFilterPanel() {
+            var FEATURES = json_Event_Map_0.features;
+
+            // Facet definitions. `single` = one value per feature.
+            // `multi` = semicolon-separated list; a feature matches if it
+            // contains at least one of the selected values.
+            var FACETS = [
+                { key: 'District',        multi: false },
+                { key: 'Related_Subunit', multi: false },
+                { key: 'Related_Member',  multi: false },
+                { key: 'Organizer_Type',  multi: false },
+                { key: 'Primary_Type',    multi: false },
+                { key: 'Secondary_Type',  multi: false },
+                { key: 'Year',            multi: false },
+                { key: 'Ritual_Tag',      multi: true  }
+            ];
+
+            // Normalises a single facet value for comparison & display.
+            // Handles stray leading tabs / trailing spaces (e.g. "\tFestival / Award").
+            function normaliseValue(key, v) {
+                if (v === null || v === undefined) return '';
+                if (key === 'Year') {
+                    var n = Number(v);
+                    return isNaN(n) ? cleanText(v) : String(Math.round(n));
+                }
+                return cleanText(v).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+            }
+
+            // Compute per-feature normalised values
+            var featVals = FEATURES.map(function(feat) {
+                var map = {};
+                FACETS.forEach(function(facet) {
+                    var raw = feat.properties[facet.key];
+                    if (facet.multi) {
+                        var arr = splitMulti(raw).map(function(x) {
+                            return normaliseValue(facet.key, x);
+                        }).filter(function(x) { return x !== ''; });
+                        map[facet.key] = arr;
+                    } else {
+                        var one = normaliseValue(facet.key, raw);
+                        map[facet.key] = one === '' ? [] : [one];
+                    }
+                });
+                return map;
+            });
+
+            // Distinct options + counts
+            var facetOptions = {}; // key -> [{value, count}]
+            FACETS.forEach(function(facet) {
+                var counter = {};
+                featVals.forEach(function(mv) {
+                    var seen = {};
+                    mv[facet.key].forEach(function(v) {
+                        if (seen[v]) return; // avoid double-count on same feature
+                        seen[v] = true;
+                        counter[v] = (counter[v] || 0) + 1;
+                    });
+                });
+                var opts = Object.keys(counter).map(function(v) {
+                    return { value: v, count: counter[v] };
+                });
+                opts.sort(function(a, b) {
+                    if (facet.key === 'Year') return Number(a.value) - Number(b.value);
+                    return a.value.localeCompare(b.value, undefined, {numeric: true, sensitivity: 'base'});
+                });
+                facetOptions[facet.key] = opts;
+            });
+
+            // ---- State ----
+            var active = {}; // key -> {value: true}
+            FACETS.forEach(function(f) { active[f.key] = {}; });
+
+            // ---- Build DOM ----
+            var panel = document.createElement('div');
+            panel.className = 'filter-panel';
+
+            var header = document.createElement('div');
+            header.className = 'filter-panel__header';
+            header.innerHTML = '<span class="filter-panel__title">Map Filters</span>' +
+                               '<span class="filter-panel__toggle">&#9660;</span>';
+            panel.appendChild(header);
+
+            var countBar = document.createElement('div');
+            countBar.className = 'filter-panel__count';
+            panel.appendChild(countBar);
+
+            var body = document.createElement('div');
+            body.className = 'filter-panel__body';
+            panel.appendChild(body);
+
+            var groups = {};
+
+            FACETS.forEach(function(facet) {
+                var opts = facetOptions[facet.key];
+                var group = document.createElement('div');
+                group.className = 'filter-group';
+
+                var head = document.createElement('div');
+                head.className = 'filter-group__head';
+                head.innerHTML = '<span class="filter-group__label">' + esc(label(facet.key)) +
+                                 '<span class="filter-group__badge">0</span></span>' +
+                                 '<span class="filter-group__arrow">&#9660;</span>';
+                group.appendChild(head);
+
+                var optsWrap = document.createElement('div');
+                optsWrap.className = 'filter-group__options';
+
+                if (opts.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.className = 'filter-empty';
+                    empty.textContent = 'No values';
+                    optsWrap.appendChild(empty);
+                }
+
+                var boxes = [];
+
+                opts.forEach(function(o) {
+                    var lbl = document.createElement('label');
+                    lbl.className = 'filter-option';
+
+                    var cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.value = o.value;
+                    cb.addEventListener('change', function() {
+                        if (cb.checked) {
+                            active[facet.key][o.value] = true;
+                        } else {
+                            delete active[facet.key][o.value];
+                        }
+                        applyFilters();
+                    });
+
+                    var txt = document.createElement('span');
+                    txt.className = 'filter-option__text';
+                    txt.innerHTML = esc(o.value) + ' <span class="filter-option__value">(' + o.count + ')</span>';
+
+                    lbl.appendChild(cb);
+                    lbl.appendChild(txt);
+                    optsWrap.appendChild(lbl);
+                    boxes.push({ cb: cb, value: o.value });
+                });
+
+                // per-group actions
+                if (opts.length > 1) {
+                    var actions = document.createElement('div');
+                    actions.className = 'filter-group__actions';
+
+                    var allBtn = document.createElement('button');
+                    allBtn.type = 'button';
+                    allBtn.className = 'filter-link';
+                    allBtn.textContent = 'Select all';
+                    allBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        boxes.forEach(function(b) {
+                            b.cb.checked = true;
+                            active[facet.key][b.value] = true;
+                        });
+                        applyFilters();
+                    });
+
+                    var noneBtn = document.createElement('button');
+                    noneBtn.type = 'button';
+                    noneBtn.className = 'filter-link';
+                    noneBtn.textContent = 'Clear';
+                    noneBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        boxes.forEach(function(b) {
+                            b.cb.checked = false;
+                            delete active[facet.key][b.value];
+                        });
+                        applyFilters();
+                    });
+
+                    actions.appendChild(allBtn);
+                    actions.appendChild(noneBtn);
+                    optsWrap.appendChild(actions);
+                }
+
+                group.appendChild(optsWrap);
+
+                head.addEventListener('click', function() {
+                    group.classList.toggle('is-open');
+                });
+
+                body.appendChild(group);
+                groups[facet.key] = {
+                    el: group,
+                    badge: head.querySelector('.filter-group__badge'),
+                    boxes: boxes
+                };
+            });
+
+            // Footer: Reset button
+            var footer = document.createElement('div');
+            footer.className = 'filter-panel__footer';
+
+            var resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'filter-btn filter-btn--ghost';
+            resetBtn.textContent = 'Reset Filters';
+            resetBtn.addEventListener('click', function() {
+                FACETS.forEach(function(f) {
+                    active[f.key] = {};
+                });
+                Object.keys(groups).forEach(function(k) {
+                    groups[k].boxes.forEach(function(b) { b.cb.checked = false; });
+                });
+                activeCategories = {}; // also clear legend colour selection
+                applyFilters();
+            });
+            footer.appendChild(resetBtn);
+            panel.appendChild(footer);
+
+            // Collapse / expand whole panel
+            header.addEventListener('click', function() {
+                panel.classList.toggle('is-collapsed');
+            });
+
+            // -----------------------------------------------------------------
+            // SIDE PANEL WITH TABS: Filters | Trails
+            // -----------------------------------------------------------------
+            var sidePanel = document.createElement('div');
+            sidePanel.className = 'side-panel';
+
+            var sideHeader = document.createElement('div');
+            sideHeader.className = 'side-panel__header';
+            sideHeader.innerHTML = '<span class="side-panel__title">Map Controls</span>';
+            sidePanel.appendChild(sideHeader);
+
+            var tabs = document.createElement('div');
+            tabs.className = 'side-tabs';
+            sidePanel.appendChild(tabs);
+
+            var tabFiltersBtn = document.createElement('button');
+            tabFiltersBtn.className = 'side-tab is-active';
+            tabFiltersBtn.innerHTML = 'Filters';
+            var tabTrailsBtn = document.createElement('button');
+            tabTrailsBtn.className = 'side-tab';
+            tabTrailsBtn.innerHTML = 'Trails <span class="side-tab__badge">' + trailsData.length + '</span>';
+
+            tabs.appendChild(tabFiltersBtn);
+            tabs.appendChild(tabTrailsBtn);
+
+            var sideBody = document.createElement('div');
+            sideBody.className = 'side-body';
+            sidePanel.appendChild(sideBody);
+
+            var filtersTabPanel = document.createElement('div');
+            filtersTabPanel.className = 'side-tab-panel is-active';
+            filtersTabPanel.appendChild(panel);
+            sideBody.appendChild(filtersTabPanel);
+
+            var trailsTabPanel = document.createElement('div');
+            trailsTabPanel.className = 'side-tab-panel';
+            trailsTabPanel.id = 'trails-tab-panel';
+            sideBody.appendChild(trailsTabPanel);
+
+            function switchTab(name) {
+                if (name === 'filters') {
+                    filtersTabPanel.classList.add('is-active');
+                    trailsTabPanel.classList.remove('is-active');
+                    tabFiltersBtn.classList.add('is-active');
+                    tabTrailsBtn.classList.remove('is-active');
+                } else {
+                    filtersTabPanel.classList.remove('is-active');
+                    trailsTabPanel.classList.add('is-active');
+                    tabFiltersBtn.classList.remove('is-active');
+                    tabTrailsBtn.classList.add('is-active');
+                    // If a trail is active but user switched away, keep it running;
+                    // the Trails tab will render the active trail detail view.
+                    renderTrailsTab();
+                }
+            }
+
+            tabFiltersBtn.addEventListener('click', function() { switchTab('filters'); });
+            tabTrailsBtn.addEventListener('click', function() { switchTab('trails'); });
+
+            var SidePanelControl = L.Control.extend({
+                options: { position: 'topleft' },
+                onAdd: function() {
+                    var container = L.DomUtil.create('div', 'leaflet-control');
+                    container.appendChild(sidePanel);
+                    L.DomEvent.disableClickPropagation(container);
+                    L.DomEvent.disableScrollPropagation(container);
+                    return container;
+                }
+            });
+            map.addControl(new SidePanelControl());
+
+            // Reference for the trails module
+            window.__sidePanelTrailsTab = trailsTabPanel;
+            window.__switchToTrailsTab = function() { switchTab('trails'); };
+
+            // ---- Matching logic ----
+            // Category filter is driven by the legend (categoryId -> true).
+            // Empty object = no category constraint.
+            var activeCategories = {};
+
+            function featureMatches(mv, feat) {
+                for (var fi = 0; fi < FACETS.length; fi++) {
+                    var facet = FACETS[fi];
+                    var selected = Object.keys(active[facet.key]);
+                    if (selected.length === 0) continue; // no constraint
+
+                    var fvals = mv[facet.key];
+                    if (!fvals || fvals.length === 0) return false; // value required but missing
+
+                    var hit = false;
+                    for (var si = 0; si < selected.length; si++) {
+                        if (fvals.indexOf(selected[si]) !== -1) { hit = true; break; }
+                    }
+                    if (!hit) return false; // AND across facets
+                }
+
+                // AND with legend category selection
+                var catSel = Object.keys(activeCategories);
+                if (catSel.length > 0) {
+                    var cid = categoryOf(feat.properties);
+                    if (catSel.indexOf(cid) === -1) return false;
+                }
+                return true;
+            }
+
+            // ---- Apply ----
+            function applyFilters() {
+                var matchedFeatures = [];
+
+                FEATURES.forEach(function(feat, idx) {
+                    if (featureMatches(featVals[idx], feat)) {
+                        matchedFeatures.push(feat);
+                    }
+                });
+
+                // Rebuild the geoJson layer from the filtered FeatureCollection.
+                // Rebuilding (rather than show/hide) keeps clusters and labels correct.
+                var fc = {
+                    type: 'FeatureCollection',
+                    name: json_Event_Map_0.name,
+                    crs: json_Event_Map_0.crs,
+                    features: matchedFeatures
+                };
+
+                cluster_Event_Map_0.clearLayers();
+                // Remove old labels from the engine before rebuilding
+                labels.length = 0;
+                layer_Event_Map_0.clearLayers();
+                layer_Event_Map_0.addData(fc);
+                cluster_Event_Map_0.addLayer(layer_Event_Map_0);
+
+                // Refresh permanent labels (only those in the filtered set)
+                resetLabels([layer_Event_Map_0]);
+
+                // Let the legend refresh its per-category counts
+                notifyLegend(FEATURES, matchedFeatures);
+
+                // Update counts / badges
+                var total = FEATURES.length;
+                var shown = matchedFeatures.length;
+                countBar.innerHTML = 'Showing <strong>' + shown + '</strong> of ' +
+                                     total + ' events';
+                if (shown === 0) {
+                    countBar.innerHTML += ' &nbsp;<span class="filter-count-inline">(no matches)</span>';
+                }
+
+                FACETS.forEach(function(facet) {
+                    var n = Object.keys(active[facet.key]).length;
+                    var g = groups[facet.key];
+                    g.badge.textContent = n;
+                    if (n > 0) {
+                        g.el.classList.add('has-selection');
+                    } else {
+                        g.el.classList.remove('has-selection');
+                    }
+                });
+            }
+
+            // The legend registers itself here so it can react to filter changes
+            var legendRefresh = null;
+            function notifyLegend(allFeatures, matchedFeatures) {
+                if (typeof legendRefresh === 'function') legendRefresh(allFeatures, matchedFeatures);
+            }
+
+            // Expose an API for the legend control
+            window.MAP_FILTER_API = {
+                FACETS: FACETS,
+                getActiveCategories: function() { return activeCategories; },
+                setCategorySelection: function(obj) {
+                    activeCategories = obj;
+                    applyFilters();
+                },
+                toggleCategory: function(catId) {
+                    if (activeCategories[catId]) {
+                        delete activeCategories[catId];
+                    } else {
+                        activeCategories[catId] = true;
+                    }
+                    applyFilters();
+                },
+                clearCategories: function() {
+                    activeCategories = {};
+                    applyFilters();
+                },
+                apply: applyFilters,
+                registerLegendRefresh: function(fn) { legendRefresh = fn; }
+            };
+
+            applyFilters();
+        })();
+
+        /* =====================================================================
+           COLOUR LEGEND PANEL
+           Lists all 13 categories with their swatch and live count.
+           Clicking a row filters the map to that category (multi-select).
+           ===================================================================== */
+        (function initLegend() {
+            var API = window.MAP_FILTER_API;
+            var FEATURES = json_Event_Map_0.features;
+
+            // Precompute counts per category
+            var counts = {};
+            FEATURES.forEach(function(f) {
+                var id = categoryOf(f.properties);
+                counts[id] = (counts[id] || 0) + 1;
+            });
+
+            var panel = document.createElement('div');
+            panel.className = 'legend-panel';
+
+            var header = document.createElement('div');
+            header.className = 'legend-panel__header';
+            header.innerHTML = '<span class="legend-panel__title">Colour Legend</span>' +
+                               '<span class="legend-panel__toggle">&#9660;</span>';
+            panel.appendChild(header);
+
+            var body = document.createElement('div');
+            body.className = 'legend-panel__body';
+            panel.appendChild(body);
+
+            var rowRefs = [];
+
+            var groupsDef = [
+                { title: 'Subunits',  type: 'subunit' },
+                { title: 'Members',   type: 'member'  },
+                { title: 'Group',     type: 'group'   }
+            ];
+
+            groupsDef.forEach(function(g) {
+                var items = SJ_CATEGORIES.filter(function(c) { return c.type === g.type; });
+                if (items.length === 0) return;
+
+                var sec = document.createElement('div');
+                sec.className = 'legend-section';
+                sec.textContent = g.title;
+                body.appendChild(sec);
+
+                items.forEach(function(cat) {
+                    var row = document.createElement('div');
+                    row.className = 'legend-item legend-item--clickable';
+                    row.title = 'Click to filter by this category';
+
+                    var sw = document.createElement('span');
+                    sw.className = 'legend-item__swatch';
+                    sw.style.background = cat.color;
+                    if (cat.color.indexOf('rgb') === 0) sw.style.background = cat.color;
+
+                    var lb = document.createElement('span');
+                    lb.className = 'legend-item__label';
+                    lb.textContent = cat.label;
+
+                    var ct = document.createElement('span');
+                    ct.className = 'legend-item__count';
+                    ct.textContent = counts[cat.id] || 0;
+
+                    row.appendChild(sw);
+                    row.appendChild(lb);
+                    row.appendChild(ct);
+
+                    row.addEventListener('click', function() {
+                        API.toggleCategory(cat.id);
+                    });
+
+                    body.appendChild(row);
+                    rowRefs.push({ el: row, cat: cat, countEl: ct });
+                });
+            });
+
+            var note = document.createElement('div');
+            note.className = 'legend-note';
+            note.innerHTML = 'Click a colour to filter. Priority: subunit &rarr; member &rarr; group.';
+            body.appendChild(note);
+
+            // Clear-category button
+            var clearWrap = document.createElement('div');
+            clearWrap.style.marginTop = '6px';
+            var clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'filter-link';
+            clearBtn.textContent = 'Clear colour filter';
+            clearBtn.addEventListener('click', function() {
+                API.clearCategories();
+            });
+            clearWrap.appendChild(clearBtn);
+            body.appendChild(clearWrap);
+
+            header.addEventListener('click', function() {
+                panel.classList.toggle('is-collapsed');
+            });
+
+            var LegendControl = L.Control.extend({
+                options: { position: 'bottomright' },
+                onAdd: function() {
+                    var container = L.DomUtil.create('div', 'leaflet-control');
+                    container.appendChild(panel);
+                    L.DomEvent.disableClickPropagation(container);
+                    L.DomEvent.disableScrollPropagation(container);
+                    return container;
+                }
+            });
+            map.addControl(new LegendControl());
+
+            // Refresh dim state + counts whenever filters change
+            API.registerLegendRefresh(function(allFeatures, matchedFeatures) {
+                var active = API.getActiveCategories();
+                var anyActive = Object.keys(active).length > 0;
+
+                // Count within the currently matched set
+                var mCounts = {};
+                matchedFeatures.forEach(function(f) {
+                    var id = categoryOf(f.properties);
+                    mCounts[id] = (mCounts[id] || 0) + 1;
+                });
+
+                rowRefs.forEach(function(r) {
+                    var isOn = !!active[r.cat.id];
+                    if (anyActive && !isOn) {
+                        r.el.classList.add('is-off');
+                    } else {
+                        r.el.classList.remove('is-off');
+                    }
+                    var n = mCounts[r.cat.id] || 0;
+                    r.countEl.textContent = n;
+                });
+            });
+        })();
+
+        /* =====================================================================
+           THEMATIC TRAILS MODULE
+           ===================================================================== */
+        (function initTrails() {
+            var container = window.__sidePanelTrailsTab;
+            var switchToTrailsTab = window.__switchToTrailsTab || function(){};
+
+            var activeTrail = null;
+            var activeStops = [];
+            var currentStopIndex = 0;
+            var trailLayer = null;
+            var trailPolyline = null;
+            var trailMarkers = [];
+
+            // Build the trails list view
+            var listView = document.createElement('div');
+            listView.className = 'trails-panel';
+
+            var listHeader = document.createElement('div');
+            listHeader.className = 'filter-panel__count';
+            listHeader.style.borderBottom = '1px solid #e4e7eb';
+            listHeader.innerHTML = '<strong>' + trailsData.length + '</strong> themed trails available';
+            listView.appendChild(listHeader);
+
+            var cardsWrap = document.createElement('div');
+            cardsWrap.className = 'trails-list';
+            listView.appendChild(cardsWrap);
+
+            var hint = document.createElement('div');
+            hint.className = 'trail-hint';
+            hint.textContent = 'Select a trail to highlight its stops, connect them with a route line, and step through the story.';
+            listView.appendChild(hint);
+
+            function buildTrailCards() {
+                cardsWrap.innerHTML = '';
+                trailsData.forEach(function(trail) {
+                    var stops = resolveTrailStops(trail);
+                    var card = document.createElement('div');
+                    card.className = 'trail-card';
+                    card.style.borderLeftColor = trail.color;
+
+                    var title = document.createElement('div');
+                    title.className = 'trail-card__title';
+                    title.innerHTML = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + esc(trail.color) + ';"></span>' + esc(trail.title);
+
+                    var meta = document.createElement('div');
+                    meta.className = 'trail-card__meta';
+                    meta.textContent = stops.length + ' stops';
+
+                    var desc = document.createElement('div');
+                    desc.className = 'trail-card__desc';
+                    desc.textContent = trail.description;
+
+                    card.appendChild(title);
+                    card.appendChild(meta);
+                    card.appendChild(desc);
+
+                    card.addEventListener('click', function() {
+                        startTrail(trail);
+                    });
+
+                    cardsWrap.appendChild(card);
+                });
+            }
+            buildTrailCards();
+
+            // Detail view (re-used for active trail)
+            var detailView = document.createElement('div');
+            detailView.className = 'trail-detail';
+
+            var detailHeader = document.createElement('div');
+            detailHeader.className = 'trail-detail__header';
+
+            var backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'trail-detail__back';
+            backBtn.innerHTML = '&#8592; Back to trails';
+            backBtn.addEventListener('click', exitTrail);
+
+            var detailTitle = document.createElement('div');
+            detailTitle.className = 'trail-detail__title';
+
+            var detailDesc = document.createElement('div');
+            detailDesc.className = 'trail-detail__desc';
+
+            detailHeader.appendChild(backBtn);
+            detailHeader.appendChild(detailTitle);
+            detailHeader.appendChild(detailDesc);
+            detailView.appendChild(detailHeader);
+
+            var stopsList = document.createElement('div');
+            stopsList.className = 'trail-stops';
+            detailView.appendChild(stopsList);
+
+            var currentCard = document.createElement('div');
+            currentCard.className = 'trail-current';
+            detailView.appendChild(currentCard);
+
+            var nav = document.createElement('div');
+            nav.className = 'trail-nav';
+            var prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'trail-nav__btn';
+            prevBtn.textContent = 'Previous';
+            var nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'trail-nav__btn';
+            nextBtn.textContent = 'Next';
+            nav.appendChild(prevBtn);
+            nav.appendChild(nextBtn);
+            detailView.appendChild(nav);
+
+            var actions = document.createElement('div');
+            actions.className = 'trail-actions';
+            var exitBtn = document.createElement('button');
+            exitBtn.type = 'button';
+            exitBtn.className = 'trail-btn trail-btn--ghost';
+            exitBtn.textContent = 'Exit trail mode / Show all markers';
+            exitBtn.addEventListener('click', exitTrail);
+            actions.appendChild(exitBtn);
+            detailView.appendChild(actions);
+
+            prevBtn.addEventListener('click', function() { goToStop(currentStopIndex - 1); });
+            nextBtn.addEventListener('click', function() { goToStop(currentStopIndex + 1); });
+
+            function renderTrailsTab() {
+                container.innerHTML = '';
+                if (activeTrail) {
+                    container.appendChild(detailView);
+                    refreshDetailView();
+                } else {
+                    container.appendChild(listView);
+                }
+            }
+
+            function startTrail(trail) {
+                activeTrail = trail;
+                activeStops = resolveTrailStops(trail);
+                currentStopIndex = 0;
+
+                // Hide normal cluster layer
+                map.removeLayer(cluster_Event_Map_0);
+
+                // Build numbered markers and polyline
+                buildTrailLayer();
+
+                // Switch UI
+                renderTrailsTab();
+                switchToTrailsTab();
+
+                // Fly to first stop and open popup
+                if (activeStops.length > 0) {
+                    goToStop(0);
+                }
+            }
+
+            function exitTrail() {
+                activeTrail = null;
+                activeStops = [];
+                currentStopIndex = 0;
+
+                if (trailLayer) {
+                    map.removeLayer(trailLayer);
+                    trailLayer = null;
+                }
+                if (trailPolyline) {
+                    map.removeLayer(trailPolyline);
+                    trailPolyline = null;
+                }
+                trailMarkers = [];
+
+                // Restore normal cluster layer (filters will be re-applied via applyFilters)
+                map.addLayer(cluster_Event_Map_0);
+                if (window.MAP_FILTER_API) window.MAP_FILTER_API.apply();
+
+                renderTrailsTab();
+            }
+
+            function buildTrailLayer() {
+                if (trailLayer) map.removeLayer(trailLayer);
+                if (trailPolyline) map.removeLayer(trailPolyline);
+                trailMarkers = [];
+
+                var coords = [];
+                trailLayer = L.layerGroup().addTo(map);
+
+                activeStops.forEach(function(feature, idx) {
+                    var geom = feature.geometry;
+                    var ll = [geom.coordinates[1], geom.coordinates[0]];
+                    coords.push(ll);
+
+                    var num = idx + 1;
+                    var icon = L.divIcon({
+                        className: 'trail-marker',
+                        html: '<div class="trail-marker__pin" style="background:' + esc(activeTrail.color) + ';"><span class="trail-marker__num">' + num + '</span></div>',
+                        iconSize: [28, 28],
+                        iconAnchor: [14, 28]
+                    });
+
+                    var marker = L.marker(ll, { icon: icon, zIndexOffset: 1000 });
+                    marker.feature = feature;
+                    marker._trailIndex = idx;
+
+                    // Bind the same popup
+                    pop_Event_Map_0(feature, marker);
+
+                    marker.on('click', function() {
+                        goToStop(idx);
+                    });
+
+                    marker.addTo(trailLayer);
+                    trailMarkers.push(marker);
+                });
+
+                // Connect stops with dashed polyline
+                if (coords.length > 1) {
+                    trailPolyline = L.polyline(coords, {
+                        color: activeTrail.color,
+                        weight: 3,
+                        opacity: 0.85,
+                        dashArray: '8, 8',
+                        className: 'trail-polyline'
+                    }).addTo(map);
+                }
+            }
+
+            function goToStop(index) {
+                if (!activeTrail || activeStops.length === 0) return;
+                if (index < 0) index = 0;
+                if (index >= activeStops.length) index = activeStops.length - 1;
+                currentStopIndex = index;
+
+                var feature = activeStops[index];
+                var geom = feature.geometry;
+                var ll = [geom.coordinates[1], geom.coordinates[0]];
+
+                map.flyTo(ll, 17, { duration: 1.2 });
+
+                // Open popup after fly
+                setTimeout(function() {
+                    var marker = trailMarkers[index];
+                    if (marker) marker.openPopup();
+                }, 1300);
+
+                refreshDetailView();
+            }
+
+            function refreshDetailView() {
+                if (!activeTrail) return;
+
+                detailTitle.textContent = activeTrail.title;
+                detailDesc.textContent = activeTrail.description;
+
+                // Update stops list
+                stopsList.innerHTML = '';
+                activeStops.forEach(function(feature, idx) {
+                    var p = feature.properties;
+                    var item = document.createElement('div');
+                    item.className = 'trail-stop-item' + (idx === currentStopIndex ? ' is-current' : '');
+
+                    var num = document.createElement('span');
+                    num.className = 'trail-stop-item__num';
+                    num.style.background = activeTrail.color;
+                    num.textContent = idx + 1;
+
+                    var txt = document.createElement('div');
+                    txt.className = 'trail-stop-item__text';
+                    var loc = locationName(p);
+                    txt.innerHTML = '<div>' + esc(cleanText(p['Event_Name'])) + '</div>' +
+                                    '<div class="trail-stop-item__loc">' + esc(loc || cleanText(p['Address']) || '') + '</div>';
+
+                    item.appendChild(num);
+                    item.appendChild(txt);
+                    item.addEventListener('click', function() { goToStop(idx); });
+                    stopsList.appendChild(item);
+                });
+
+                // Scroll current stop into view
+                setTimeout(function() {
+                    var cur = stopsList.querySelector('.trail-stop-item.is-current');
+                    if (cur) cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }, 50);
+
+                // Update current stop card
+                var p = activeStops[currentStopIndex].properties;
+                var loc = locationName(p);
+                var ritual = splitMulti(p['Ritual_Tag']).join(', ');
+
+                var photos = resolvePhotos(p);
+
+                currentCard.innerHTML = '';
+                var curLabel = document.createElement('div');
+                curLabel.className = 'trail-current__label';
+                curLabel.textContent = 'Stop ' + (currentStopIndex + 1) + ' of ' + activeStops.length;
+                currentCard.appendChild(curLabel);
+
+                var curTitle = document.createElement('div');
+                curTitle.className = 'trail-current__title';
+                curTitle.textContent = cleanText(p['Event_Name']);
+                currentCard.appendChild(curTitle);
+
+                var curInfo = document.createElement('div');
+                curInfo.className = 'trail-current__info';
+                curInfo.innerHTML =
+                    (loc ? '<p><strong>Location:</strong> ' + esc(loc) + '</p>' : '') +
+                    (cleanText(p['Address']) ? '<p><strong>Address:</strong> ' + esc(cleanText(p['Address'])) + '</p>' : '') +
+                    (ritual ? '<p><strong>Ritual Tag:</strong> ' + esc(ritual) + '</p>' : '') +
+                    (cleanText(p['Event_Start_Date']) ? '<p><strong>Date:</strong> ' + esc(cleanText(p['Event_Start_Date'])) + '</p>' : '');
+                currentCard.appendChild(curInfo);
+
+                if (photos.length > 0) {
+                    var photoWrap = document.createElement('div');
+                    photoWrap.className = 'trail-current__photos';
+                    photos.forEach(function(photo) {
+                        if (photo.type === 'youtube' || photo.type === 'instagram') {
+                            var link = document.createElement('a');
+                            link.href = photo.url;
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.className = 'trail-current__ytlink';
+                            link.style.cssText = 'display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #cbd2d9;border-radius:4px;background:#f9fafb;color:#0016a0;font-size:12px;font-weight:bold;text-decoration:none;white-space:nowrap;';
+                            link.innerHTML = photo.type === 'youtube'
+                                ? '&#9658; 觀看 YouTube 影片 ↗'
+                                : '&#9658; 查看 Instagram 貼文 ↗';
+                            photoWrap.appendChild(link);
+                        } else {
+                            var img = document.createElement('img');
+                            img.alt = '';
+                            var rest = (photo.candidates || [photo.src]).slice(1);
+                            img.src = photo.src;
+                            img.addEventListener('error', function() {
+                                if (rest.length) {
+                                    img.src = rest.shift();
+                                } else {
+                                    img.style.display = 'none';
+                                }
+                            });
+                            photoWrap.appendChild(img);
+                        }
+                    });
+                    currentCard.appendChild(photoWrap);
+                }
+
+                prevBtn.disabled = currentStopIndex === 0;
+                nextBtn.disabled = currentStopIndex === activeStops.length - 1;
+            }
+
+            // Initial render
+            renderTrailsTab();
+        })();
+        </script>
+        <script src="./custom_code/custom.js"></script>
+    </body>
+</html>

@@ -1,0 +1,1 @@
+window.OGIS_LAYER_MANIFEST = {"version":1,"generator":"qgis2web","mapFormat":"leaflet","projectTitle":"project","nextPermalink":2,"layers":[{"qgisId":"Event_Map_646de1b5_9c91_48a1_86bb_c384b79966d2","permalink":"001","dataHash":"sha256:27a38c3593a1d930c7d7e2d96e2c653cc4ce5cfb859cdbd11d85186c7adc6dbc","pbfHash":null,"pbfOptions":null,"outputKey":"Event_Map_0"}]};
