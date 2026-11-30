@@ -2052,13 +2052,33 @@
       text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
     }
 
-    /* 標籤列後的量化註記（斜體，與既有說明文字同一色系） */
+    /* 標籤列後的量化註記（引言式襯底，與既有說明文字同一色系） */
     .tag-bar-stat-note {
       margin: 0.75rem 0 0;
+      padding: 0.7rem 0.95rem 0.7rem 1.05rem;
+      border-left: 2px solid rgba(125, 211, 252, 0.42);
+      border-radius: 0 10px 10px 0;
+      background: rgba(4, 14, 46, 0.42);
       font-size: 0.9rem;
       font-style: italic;
-      line-height: 1.7;
+      line-height: 1.78;
       color: var(--ice-blue);
+    }
+
+    .tag-bar-stat-lead {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.82rem;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(186, 230, 253, 0.78);
+    }
+
+    .tag-bar-stat-note strong {
+      font-style: normal;
+      font-weight: 700;
+      color: #ffffff;
     }
 
     /* ==================== 關於這個計畫（About this project） ==================== */
@@ -3639,7 +3659,10 @@
       <div class="danmaku-tag-bar" id="danmakuTagBar" role="tablist" aria-label="情緒標籤篩選"></div>
 
       <!-- 標籤分佈的量化註記 -->
-      <p class="tag-bar-stat-note">Love_Affection 佔 48/87，說明粉絲自我敘事的核心語彙是情感而非消費。</p>
+      <p class="tag-bar-stat-note">
+        <span class="tag-bar-stat-lead">在讀下面的標籤之前，先看一組分佈。</span>
+        87 則文本中，<strong>Love_Affection</strong> 出現 48 次、<strong>Strength_Support</strong> 出現 30 次，而直接指向消費行為的語彙並未構成獨立標籤。換句話說，粉絲描述這段關係時，最先被寫下的不是「我買了什麼」，而是「我因此感覺到什麼」。以下 11 個標籤，就是這批文本最常回到的幾種感覺。
+      </p>
 
       <!-- 標籤系統前言說明 -->
       <section class="tagging-intro-section" aria-label="標籤分類系統前言">
@@ -5175,7 +5198,7 @@
         : '';
       const tagLine = lens
         ? `<p class="lens-line"><strong>標籤讀法</strong>：${lens.body}</p>
-           <p class="lens-line"><strong>出現頻次</strong>：${lens.freq}；一則文本平均被標記 2.51 個標籤，故各標籤百分比不可相加為 100%。</p>`
+           <p class="lens-line"><strong>出現頻次</strong>：${lens.freq}；87 則文本共 205 次標註，平均每則 2.36 個標籤，故各標籤百分比不可相加為 100%。</p>`
         : '';
       const questionLine = lens && researcherTagLens[tag]
         ? `<p class="lens-line"><strong>可追問</strong>：${researcherTagLens[tag].replace(/^可追問：/, '')}</p>`
