@@ -2127,6 +2127,46 @@
       display: block;
     }
 
+    /* ==================== 全站頁尾：版權與資料聲明 ==================== */
+    .site-credits-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 0 1.5rem 3.2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .site-credits-footer-inner {
+      max-width: 1220px;
+      width: 100%;
+    }
+
+    .site-credits-footer-text {
+      font-size: 0.74rem;
+      line-height: 1.85;
+      color: rgba(186, 230, 253, 0.66);
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .site-credits-footer-text strong {
+      color: rgba(224, 242, 254, 0.92);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .site-credits-footer-text a {
+      color: rgba(186, 230, 253, 0.86);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
+    }
+
+    .site-credits-footer-text a:hover {
+      color: #e0f2fe;
+    }
+
     .about-project-open-btn {
       flex: 0 0 auto;
       font-size: 0.84rem;
@@ -2289,6 +2329,12 @@
         padding: 1.15rem 1.25rem;
         flex-direction: column;
         align-items: flex-start;
+      }
+      .site-credits-footer {
+        padding: 0 1rem 2.4rem;
+      }
+      .site-credits-footer-text {
+        font-size: 0.7rem;
       }
       .about-modal-card {
         padding: 1.5rem 1.25rem 1.8rem;
@@ -3902,6 +3948,13 @@
         <span>ANTH5323B Digital Humanities in Archaeology and Anthropology · 2026</span>
       </p>
       <button type="button" class="about-project-open-btn" id="openAboutProjectBtnFooter">閱讀研究說明 →</button>
+    </div>
+  </footer>
+
+  <!-- ==================== 頁尾：版權與資料聲明（全站常駐） ==================== -->
+  <footer class="site-credits-footer" aria-label="版權與資料聲明">
+    <div class="site-credits-footer-inner">
+      <p class="site-credits-footer-text"><strong>版權與資料聲明</strong>｜本網站為香港中文大學人類學系 ANTH5323B 課程非商業學術專題（2026）。網站分析與論述為研究者原創；引用之公開網路影像及社群素材版權均歸原作者所有，僅作學術研究用途。如有侵權疑慮請聯絡 <a href="mailto:1155248906@link.cuhk.edu.hk">1155248906@link.cuhk.edu.hk</a> 立即移除。</p>
     </div>
   </footer>
 
