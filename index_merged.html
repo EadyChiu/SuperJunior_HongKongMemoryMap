@@ -5735,9 +5735,9 @@
         globalNavBar.classList.add('is-visible');
       }
 
-      /* 頁尾的「關於這個計畫」摘要只在進入故事之後出現（Part A 為全螢幕入口，不顯示） */
+      /* 頁尾的「關於這個計畫」摘要在 Part A 與 Part B 不顯示，其他頁面顯示 */
       if (aboutProjectFooter) {
-        aboutProjectFooter.classList.toggle('is-hidden', targetView === 'partA');
+        aboutProjectFooter.classList.toggle('is-hidden', targetView === 'partA' || targetView === 'partB');
       }
 
       /* 頁尾的「版權與資料聲明」同樣只在進入故事之後出現（Part A 為全螢幕封面，不顯示） */
