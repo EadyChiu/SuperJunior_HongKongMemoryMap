@@ -2137,6 +2137,10 @@
       justify-content: center;
     }
 
+    .site-credits-footer.is-hidden {
+      display: none;
+    }
+
     .site-credits-footer-inner {
       max-width: 1220px;
       width: 100%;
@@ -3951,8 +3955,8 @@
     </div>
   </footer>
 
-  <!-- ==================== 頁尾：版權與資料聲明（全站常駐） ==================== -->
-  <footer class="site-credits-footer" aria-label="版權與資料聲明">
+  <!-- ==================== 頁尾：版權與資料聲明（進入故事後常駐） ==================== -->
+  <footer class="site-credits-footer is-hidden" id="siteCreditsFooter" aria-label="版權與資料聲明">
     <div class="site-credits-footer-inner">
       <p class="site-credits-footer-text"><strong>版權與資料聲明</strong>｜本網站為香港中文大學人類學系 ANTH5323B 課程非商業學術專題（2026）。網站分析與論述為研究者原創；引用之公開網路影像及社群素材版權均歸原作者所有，僅作學術研究用途。如有侵權疑慮請聯絡 <a href="mailto:1155248906@link.cuhk.edu.hk">1155248906@link.cuhk.edu.hk</a> 立即移除。</p>
     </div>
@@ -5736,6 +5740,11 @@
         aboutProjectFooter.classList.toggle('is-hidden', targetView === 'partA');
       }
 
+      /* 頁尾的「版權與資料聲明」同樣只在進入故事之後出現（Part A 為全螢幕封面，不顯示） */
+      if (siteCreditsFooter) {
+        siteCreditsFooter.classList.toggle('is-hidden', targetView === 'partA');
+      }
+
       jumpToDollsBtn.style.display = targetView === 'partB' ? 'inline-flex' : 'none';
 
       document.querySelectorAll('[data-nav-target]').forEach((btn) => {
@@ -5849,6 +5858,7 @@
 
     /* ---- 關於這個計畫（頁尾摘要 + 研究說明浮層） ---- */
     const aboutProjectFooter = document.getElementById('aboutProjectFooter');
+    const siteCreditsFooter = document.getElementById('siteCreditsFooter');
     const aboutProjectModal = document.getElementById('aboutProjectModal');
     const openAboutProjectBtn = document.getElementById('openAboutProjectBtn');
     const openAboutProjectBtnFooter = document.getElementById('openAboutProjectBtnFooter');
