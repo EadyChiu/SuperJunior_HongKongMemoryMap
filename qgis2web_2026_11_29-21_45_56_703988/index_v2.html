@@ -1209,8 +1209,7 @@
                 var inner = renderPhotoHTML(label(pk), pv);
                 if (!inner) continue;
                 var divCls = photoCount === 0 ? ' class="popup-divider popup-photo-cell"' : ' class="popup-photo-cell"';
-                html += '<tr' + divCls + '><td colspan="2"><strong>' + esc(label(pk)) +
-                        '</strong><br />' + inner + '</td></tr>';
+                html += '<tr' + divCls + '><td colspan="2">' + inner + '</td></tr>';
                 photoCount++;
             }
 
